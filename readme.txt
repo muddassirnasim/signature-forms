@@ -4,7 +4,7 @@ Tags: signature form, e-signature, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.9
+Stable tag: 1.4.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,8 @@ In your uploads folder, under esign-forms. The folders are protected from direct
 Yes, it stores the answers that visitors submit, in the database, until you delete them. Use the Entries screen to delete them. The plugin does not add any tracking.
 
 == Changelog ==
+= 1.4.10 =
+* Emails show the site name as text in the header. The email logo setting has been removed, so emails no longer depend on images that some inboxes block.
 = 1.4.9 =
 * The email logo preview in Settings shows the logo URL you type, as you type.
 = 1.4.8 =

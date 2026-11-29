@@ -776,7 +776,7 @@ class ESF_Mailer {
 	/**
 	 * Branded, mobile-friendly HTML wrapper for every plugin email.
 	 *
-	 * The logo defaults to the site logo; the "Email logo" setting overrides it.
+	 * Emails show the site title as text (no logo image).
 	 *
 	 * @param string $content  Inner HTML.
 	 * @param array  $settings Form settings (accent colour).
@@ -786,11 +786,8 @@ class ESF_Mailer {
 	private static function wrap( $content, $settings, $subject ) {
 		$accent = ! empty( $settings['accent_color'] ) ? $settings['accent_color'] : '#1f6f5c';
 		$site   = esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
-		$custom = esf_option( 'email_logo' );
-		$logo   = '' !== $custom ? $custom : self::site_logo_url();
-		$head   = $logo
-			? '<img src="' . esc_url( $logo ) . '" alt="' . $site . '" height="44" style="display:block;height:44px;width:auto;max-width:240px;border:0;outline:none;text-decoration:none">'
-			: '<span style="font-size:20px;font-weight:700;color:#ffffff">' . $site . '</span>';
+		// Text title only: images are often blocked until the reader allows them.
+		$head = '<span style="font-size:20px;font-weight:700;color:#ffffff">' . $site . '</span>';
 		$footer = esf_option( 'email_footer', $site );
 
 		return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
