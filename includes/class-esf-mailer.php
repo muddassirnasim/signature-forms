@@ -328,7 +328,7 @@ class ESF_Mailer {
 		$ok            = wp_mail( $to, $subject, $html, $headers, $attachments );
 		self::$sending = false;
 		if ( ! $ok && '' === self::$last_error ) {
-			self::$last_error = __( 'The mail server did not accept the message. Check the email settings.', 'signature-forms-pro' );
+			self::$last_error = __( 'The mail server did not accept the message. Check the email settings.', 'signature-forms' );
 		}
 		ESF_DB::log_mail(
 			array(
@@ -457,9 +457,9 @@ class ESF_Mailer {
 	 */
 	private static function signature_html( $fid, $d ) {
 		if ( empty( $d['file'] ) ) {
-			return '<em style="color:#888">' . esc_html__( 'Not signed', 'signature-forms-pro' ) . '</em>';
+			return '<em style="color:#888">' . esc_html__( 'Not signed', 'signature-forms' ) . '</em>';
 		}
-		return '<img src="cid:esf-sig-' . esc_attr( $fid ) . '" alt="' . esc_attr__( 'Signature', 'signature-forms-pro' ) . '" style="display:block;max-width:320px;width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px;background:#fff">';
+		return '<img src="cid:esf-sig-' . esc_attr( $fid ) . '" alt="' . esc_attr__( 'Signature', 'signature-forms' ) . '" style="display:block;max-width:320px;width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px;background:#fff">';
 	}
 
 	/**

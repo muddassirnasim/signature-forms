@@ -25,7 +25,7 @@ class ESF_Settings {
 	 */
 	public static function save() {
 		if ( ! current_user_can( ESF_Admin::CAP ) || ! check_admin_referer( 'esf_settings' ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'signature-forms-pro' ) );
+			wp_die( esc_html__( 'Not allowed.', 'signature-forms' ) );
 		}
 		$in   = isset( $_POST['esf'] ) ? wp_unslash( (array) $_POST['esf'] ) : array(); // phpcs:ignore
 		$old  = get_option( 'esf_settings', array() );
@@ -74,14 +74,14 @@ class ESF_Settings {
 	 */
 	public static function test_email() {
 		if ( ! current_user_can( ESF_Admin::CAP ) || ! check_admin_referer( 'esf_test_email' ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'signature-forms-pro' ) );
+			wp_die( esc_html__( 'Not allowed.', 'signature-forms' ) );
 		}
 		$to = sanitize_email( esf_request( 'to', 'POST' ) );
 		$ok = false;
 		if ( is_email( $to ) ) {
 			$settings                  = ESF_Forms::default_settings();
-			$settings['_notification'] = __( 'Test email', 'signature-forms-pro' );
-			$ok                        = ESF_Mailer::send( array( $to ), 'Signature Forms Pro test email', '<p>This is a test email from <strong>{site_name}</strong>. If you can read this, form notifications will be delivered.</p>', array(), array(), 0, 0, array(), $settings );
+			$settings['_notification'] = __( 'Test email', 'signature-forms' );
+			$ok                        = ESF_Mailer::send( array( $to ), 'Signature Forms test email', '<p>This is a test email from <strong>{site_name}</strong>. If you can read this, form notifications will be delivered.</p>', array(), array(), 0, 0, array(), $settings );
 		}
 		update_option(
 			'esf_last_test',
@@ -130,14 +130,14 @@ class ESF_Settings {
 		$test = get_transient( 'esf_test_result_' . get_current_user_id() );
 		delete_transient( 'esf_test_result_' . get_current_user_id() );
 		echo '<div class="wrap esf-admin">';
-		ESF_Admin::header( __( 'Settings', 'signature-forms-pro' ) );
+		ESF_Admin::header( __( 'Settings', 'signature-forms' ) );
 		ESF_Admin::notices();
 		if ( 'ok' === $test ) {
-			echo '<div class="notice notice-success"><p>' . esc_html__( 'Test email sent successfully. Check the inbox (and spam folder).', 'signature-forms-pro' ) . '</p></div>';
+			echo '<div class="notice notice-success"><p>' . esc_html__( 'Test email sent successfully. Check the inbox (and spam folder).', 'signature-forms' ) . '</p></div>';
 		} elseif ( 'fail' === $test ) {
 			$last = get_option( 'esf_last_test', array() );
 			$hint = ESF_Mail_Log::hint( isset( $last['error'] ) ? $last['error'] : '' );
-			echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The test email could not be sent.', 'signature-forms-pro' ) . '</strong></p>';
+			echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'The test email could not be sent.', 'signature-forms' ) . '</strong></p>';
 			if ( ! empty( $last['error'] ) ) {
 				echo '<p><code>' . esc_html( $last['error'] ) . '</code></p>';
 			}
@@ -152,42 +152,42 @@ class ESF_Settings {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'esf_settings' );
 		echo '<input type="hidden" name="action" value="esf_save_settings">';
-		echo '<div class="esf-card"><h2>' . esc_html__( 'Email sender', 'signature-forms-pro' ) . '</h2>';
-		$r( __( 'From name', 'signature-forms-pro' ), '<input class="regular-text" name="esf[from_name]" value="' . esc_attr( $o['from_name'] ) . '">' );
-		$r( __( 'Sender address', 'signature-forms-pro' ), '<input class="regular-text" type="email" name="esf[from_email]" value="' . esc_attr( $o['from_email'] ) . '" placeholder="' . esc_attr( ESF_Mailer::default_from_email() ) . '">', __( 'Leave empty to use your website address (shown as the placeholder). Free email domains such as Gmail are often rejected when the website sends mail.', 'signature-forms-pro' ) );
-		$r( __( 'Email logo', 'signature-forms-pro' ), '<input class="regular-text" type="url" name="esf[email_logo]" value="' . esc_attr( $o['email_logo'] ) . '" placeholder="' . esc_attr( ESF_Mailer::site_logo_url() ) . '"><p class="esf-logo-preview">' . ( ESF_Mailer::site_logo_url() ? '<img src="' . esc_url( ESF_Mailer::site_logo_url() ) . '" alt="">' : '' ) . '</p>', __( 'Leave empty to use your site logo (Appearance → Customize → Site Identity). Paste a URL to use a different logo in emails.', 'signature-forms-pro' ) );
-		$r( __( 'Email footer', 'signature-forms-pro' ), '<textarea class="large-text" rows="2" name="esf[email_footer]">' . esc_textarea( $o['email_footer'] ) . '</textarea>' );
-		echo '</div><div class="esf-card"><h2>' . esc_html__( 'SMTP (optional)', 'signature-forms-pro' ) . '</h2><p class="esf-intro">' . esc_html__( 'Leave off if you already use an SMTP plugin (WP Mail SMTP, FluentSMTP, etc.). Turn on to send form emails through your mail server, e.g. Google Workspace, Microsoft 365, Brevo or your host.', 'signature-forms-pro' ) . '</p>';
-		$r( __( 'Use SMTP', 'signature-forms-pro' ), '<label class="esf-toggle"><input type="checkbox" name="esf[smtp_enabled]" value="1"' . checked( '1', $o['smtp_enabled'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Send form emails via SMTP', 'signature-forms-pro' ) . '</label><br><label class="esf-toggle"><input type="checkbox" name="esf[smtp_all_mail]" value="1"' . checked( '1', $o['smtp_all_mail'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Also use it for all other WordPress emails', 'signature-forms-pro' ) . '</label>' );
-		$r( __( 'Host', 'signature-forms-pro' ), '<input class="regular-text" name="esf[smtp_host]" value="' . esc_attr( $o['smtp_host'] ) . '" placeholder="smtp.gmail.com">' );
-		$r( __( 'Port', 'signature-forms-pro' ), '<input class="small-text" type="number" name="esf[smtp_port]" value="' . esc_attr( $o['smtp_port'] ) . '">' );
+		echo '<div class="esf-card"><h2>' . esc_html__( 'Email sender', 'signature-forms' ) . '</h2>';
+		$r( __( 'From name', 'signature-forms' ), '<input class="regular-text" name="esf[from_name]" value="' . esc_attr( $o['from_name'] ) . '">' );
+		$r( __( 'Sender address', 'signature-forms' ), '<input class="regular-text" type="email" name="esf[from_email]" value="' . esc_attr( $o['from_email'] ) . '" placeholder="' . esc_attr( ESF_Mailer::default_from_email() ) . '">', __( 'Leave empty to use your website address (shown as the placeholder). Free email domains such as Gmail are often rejected when the website sends mail.', 'signature-forms' ) );
+		$r( __( 'Email logo', 'signature-forms' ), '<input class="regular-text" type="url" name="esf[email_logo]" value="' . esc_attr( $o['email_logo'] ) . '" placeholder="' . esc_attr( ESF_Mailer::site_logo_url() ) . '"><p class="esf-logo-preview">' . ( ESF_Mailer::site_logo_url() ? '<img src="' . esc_url( ESF_Mailer::site_logo_url() ) . '" alt="">' : '' ) . '</p>', __( 'Leave empty to use your site logo (Appearance → Customize → Site Identity). Paste a URL to use a different logo in emails.', 'signature-forms' ) );
+		$r( __( 'Email footer', 'signature-forms' ), '<textarea class="large-text" rows="2" name="esf[email_footer]">' . esc_textarea( $o['email_footer'] ) . '</textarea>' );
+		echo '</div><div class="esf-card"><h2>' . esc_html__( 'SMTP (optional)', 'signature-forms' ) . '</h2><p class="esf-intro">' . esc_html__( 'Leave off if you already use an SMTP plugin (WP Mail SMTP, FluentSMTP, etc.). Turn on to send form emails through your mail server, e.g. Google Workspace, Microsoft 365, Brevo or your host.', 'signature-forms' ) . '</p>';
+		$r( __( 'Use SMTP', 'signature-forms' ), '<label class="esf-toggle"><input type="checkbox" name="esf[smtp_enabled]" value="1"' . checked( '1', $o['smtp_enabled'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Send form emails via SMTP', 'signature-forms' ) . '</label><br><label class="esf-toggle"><input type="checkbox" name="esf[smtp_all_mail]" value="1"' . checked( '1', $o['smtp_all_mail'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Also use it for all other WordPress emails', 'signature-forms' ) . '</label>' );
+		$r( __( 'Host', 'signature-forms' ), '<input class="regular-text" name="esf[smtp_host]" value="' . esc_attr( $o['smtp_host'] ) . '" placeholder="smtp.gmail.com">' );
+		$r( __( 'Port', 'signature-forms' ), '<input class="small-text" type="number" name="esf[smtp_port]" value="' . esc_attr( $o['smtp_port'] ) . '">' );
 		$sec = '<select name="esf[smtp_secure]">';
 		foreach ( array(
 			'tls'  => 'TLS (587)',
 			'ssl'  => 'SSL (465)',
-			'none' => __( 'None', 'signature-forms-pro' ),
+			'none' => __( 'None', 'signature-forms' ),
 		) as $k => $l ) {
 			$sec .= '<option value="' . esc_attr( $k ) . '"' . selected( $o['smtp_secure'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
-		$r( __( 'Encryption', 'signature-forms-pro' ), $sec . '</select>' );
-		$r( __( 'Username', 'signature-forms-pro' ), '<input class="regular-text" name="esf[smtp_user]" value="' . esc_attr( $o['smtp_user'] ) . '" autocomplete="off">' );
-		$r( __( 'Password', 'signature-forms-pro' ), '<input class="regular-text" type="password" name="esf[smtp_pass]" value="" autocomplete="new-password" placeholder="' . ( $o['smtp_pass'] ? esc_attr__( '•••••••• (saved – leave blank to keep)', 'signature-forms-pro' ) : '' ) . '">' );
-		echo '</div><div class="esf-card"><h2>' . esc_html__( 'Captcha keys', 'signature-forms-pro' ) . '</h2><p class="esf-intro">' . esc_html__( 'Add the keys for the provider you want, then choose it per form under Behaviour → Spam protection. Secret keys are hidden after saving.', 'signature-forms-pro' ) . '</p>';
+		$r( __( 'Encryption', 'signature-forms' ), $sec . '</select>' );
+		$r( __( 'Username', 'signature-forms' ), '<input class="regular-text" name="esf[smtp_user]" value="' . esc_attr( $o['smtp_user'] ) . '" autocomplete="off">' );
+		$r( __( 'Password', 'signature-forms' ), '<input class="regular-text" type="password" name="esf[smtp_pass]" value="" autocomplete="new-password" placeholder="' . ( $o['smtp_pass'] ? esc_attr__( '•••••••• (saved – leave blank to keep)', 'signature-forms' ) : '' ) . '">' );
+		echo '</div><div class="esf-card"><h2>' . esc_html__( 'Captcha keys', 'signature-forms' ) . '</h2><p class="esf-intro">' . esc_html__( 'Add the keys for the provider you want, then choose it per form under Behaviour → Spam protection. Secret keys are hidden after saving.', 'signature-forms' ) . '</p>';
 		$secret = function ( $k ) use ( $o ) {
-			return '<input class="regular-text" type="password" autocomplete="new-password" name="esf[' . $k . ']" value="" placeholder="' . ( $o[ $k ] ? esc_attr__( '•••••••• (saved – leave blank to keep)', 'signature-forms-pro' ) : esc_attr__( 'Secret key', 'signature-forms-pro' ) ) . '">';
+			return '<input class="regular-text" type="password" autocomplete="new-password" name="esf[' . $k . ']" value="" placeholder="' . ( $o[ $k ] ? esc_attr__( '•••••••• (saved – leave blank to keep)', 'signature-forms' ) : esc_attr__( 'Secret key', 'signature-forms' ) ) . '">';
 		};
 		$site   = function ( $k ) use ( $o ) {
-			return '<input class="regular-text" name="esf[' . $k . ']" value="' . esc_attr( $o[ $k ] ) . '" placeholder="' . esc_attr__( 'Site key', 'signature-forms-pro' ) . '">';
+			return '<input class="regular-text" name="esf[' . $k . ']" value="' . esc_attr( $o[ $k ] ) . '" placeholder="' . esc_attr__( 'Site key', 'signature-forms' ) . '">';
 		};
-		$r( 'Google reCAPTCHA v2', $site( 'recaptcha_v2_site' ) . '<br>' . $secret( 'recaptcha_v2_secret' ), __( '"I\'m not a robot" checkbox. Get keys at google.com/recaptcha/admin.', 'signature-forms-pro' ) );
-		$r( 'Google reCAPTCHA v3', $site( 'recaptcha_v3_site' ) . '<br>' . $secret( 'recaptcha_v3_secret' ) . '<br><label>' . esc_html__( 'Minimum score', 'signature-forms-pro' ) . ' <input class="small-text" type="number" step="0.1" min="0" max="1" name="esf[recaptcha_v3_score]" value="' . esc_attr( $o['recaptcha_v3_score'] ) . '"></label>', __( 'Invisible. Submissions scoring below the minimum are rejected.', 'signature-forms-pro' ) );
+		$r( 'Google reCAPTCHA v2', $site( 'recaptcha_v2_site' ) . '<br>' . $secret( 'recaptcha_v2_secret' ), __( '"I\'m not a robot" checkbox. Get keys at google.com/recaptcha/admin.', 'signature-forms' ) );
+		$r( 'Google reCAPTCHA v3', $site( 'recaptcha_v3_site' ) . '<br>' . $secret( 'recaptcha_v3_secret' ) . '<br><label>' . esc_html__( 'Minimum score', 'signature-forms' ) . ' <input class="small-text" type="number" step="0.1" min="0" max="1" name="esf[recaptcha_v3_score]" value="' . esc_attr( $o['recaptcha_v3_score'] ) . '"></label>', __( 'Invisible. Submissions scoring below the minimum are rejected.', 'signature-forms' ) );
 		$r( 'hCaptcha', $site( 'hcaptcha_site' ) . '<br>' . $secret( 'hcaptcha_secret' ) );
-		$r( 'Cloudflare Turnstile', $site( 'turnstile_site' ) . '<br>' . $secret( 'turnstile_secret' ), __( 'Privacy-friendly and usually invisible. Get keys in the Cloudflare dashboard.', 'signature-forms-pro' ) );
-		echo '</div><p><button class="button button-primary esf-btn-lg">' . esc_html__( 'Save settings', 'signature-forms-pro' ) . '</button></p></form>';
+		$r( 'Cloudflare Turnstile', $site( 'turnstile_site' ) . '<br>' . $secret( 'turnstile_secret' ), __( 'Privacy-friendly and usually invisible. Get keys in the Cloudflare dashboard.', 'signature-forms' ) );
+		echo '</div><p><button class="button button-primary esf-btn-lg">' . esc_html__( 'Save settings', 'signature-forms' ) . '</button></p></form>';
 
-		echo '<form method="post" id="esf-test" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="esf-card"><h2>' . esc_html__( 'Send a test email', 'signature-forms-pro' ) . '</h2>';
+		echo '<form method="post" id="esf-test" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="esf-card"><h2>' . esc_html__( 'Send a test email', 'signature-forms' ) . '</h2>';
 		wp_nonce_field( 'esf_test_email' );
-		echo '<input type="hidden" name="action" value="esf_test_email"><input type="email" class="regular-text" name="to" value="' . esc_attr( wp_get_current_user()->user_email ) . '"> <button class="button">' . esc_html__( 'Send test', 'signature-forms-pro' ) . '</button></form></div>';
+		echo '<input type="hidden" name="action" value="esf_test_email"><input type="email" class="regular-text" name="to" value="' . esc_attr( wp_get_current_user()->user_email ) . '"> <button class="button">' . esc_html__( 'Send test', 'signature-forms' ) . '</button></form></div>';
 		ESF_Admin::developer_card();
 	}
 }

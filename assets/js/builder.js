@@ -1,4 +1,4 @@
-/*! Signature Forms Pro – builder */
+/*! Signature Forms – builder */
 (function ($) {
 	'use strict';
 	var B = window.ESFBuilder || {};

@@ -1,4 +1,4 @@
-/*! Signature Forms Pro – front end */
+/*! Signature Forms – front end */
 (function () {
 	'use strict';
 	var T = (window.ESF && ESF.i18n) || {};

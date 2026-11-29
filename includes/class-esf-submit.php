@@ -198,7 +198,7 @@ class ESF_Submit {
 		if ( ! self::is_plain() ) {
 			wp_send_json_error( $data, $status );
 		}
-		$msg   = isset( $data['message'] ) ? $data['message'] : __( 'Something went wrong. Please try again.', 'signature-forms-pro' );
+		$msg   = isset( $data['message'] ) ? $data['message'] : __( 'Something went wrong. Please try again.', 'signature-forms' );
 		$items = '';
 		if ( ! empty( $data['errors'] ) ) {
 			foreach ( (array) $data['errors'] as $e ) {
@@ -208,8 +208,8 @@ class ESF_Submit {
 		}
 		$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 		wp_die(
-			wp_kses_post( '<p>' . esc_html( $msg ) . '</p>' . $items . '<p><a href="' . esc_url( $back ) . '">' . esc_html__( '← Go back and fix the form', 'signature-forms-pro' ) . '</a></p>' ),
-			esc_html__( 'Form not sent', 'signature-forms-pro' ),
+			wp_kses_post( '<p>' . esc_html( $msg ) . '</p>' . $items . '<p><a href="' . esc_url( $back ) . '">' . esc_html__( '← Go back and fix the form', 'signature-forms' ) . '</a></p>' ),
+			esc_html__( 'Form not sent', 'signature-forms' ),
 			array(
 				'response'  => (int) $status,
 				'back_link' => false,
@@ -225,20 +225,20 @@ class ESF_Submit {
 		self::$form_id = $form_id;
 		$form          = get_post( $form_id );
 		if ( ! $form || ESF_Forms::CPT !== $form->post_type || 'publish' !== $form->post_status ) {
-			self::reply_error( array( 'message' => __( 'This form is not available.', 'signature-forms-pro' ) ), 404 );
+			self::reply_error( array( 'message' => __( 'This form is not available.', 'signature-forms' ) ), 404 );
 		}
 		if ( ! isset( $_POST['_esf_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_esf_nonce'] ) ), 'esf_submit_' . $form_id ) ) {
 			self::reply_error(
 				array(
 					'code'    => 'nonce',
-					'message' => __( 'Your session has expired. Please try again.', 'signature-forms-pro' ),
+					'message' => __( 'Your session has expired. Please try again.', 'signature-forms' ),
 				),
 				403
 			);
 		}
 		$settings = ESF_Forms::get_settings( $form_id );
 		if ( ! empty( $settings['require_login'] ) && ! is_user_logged_in() ) {
-			self::reply_error( array( 'message' => __( 'Please log in to submit this form.', 'signature-forms-pro' ) ), 403 );
+			self::reply_error( array( 'message' => __( 'Please log in to submit this form.', 'signature-forms' ) ), 403 );
 		}
 		$closed = ESF_Forms::availability( $form_id, $settings );
 		if ( $closed ) {
@@ -253,13 +253,13 @@ class ESF_Submit {
 		$throttle = 'esf_rl_' . md5( $ip . '|' . $form_id );
 		$count    = (int) get_transient( $throttle );
 		if ( $count >= (int) apply_filters( 'esf_rate_limit', 5 ) ) {
-			self::reply_error( array( 'message' => __( 'Too many submissions. Please wait a minute and try again.', 'signature-forms-pro' ) ), 429 );
+			self::reply_error( array( 'message' => __( 'Too many submissions. Please wait a minute and try again.', 'signature-forms' ) ), 429 );
 		}
 		if ( 'none' !== $settings['captcha'] && ! self::verify_captcha( $settings['captcha'] ) ) {
 			self::reply_error(
 				array(
-					'message' => __( 'Captcha verification failed. Please try again.', 'signature-forms-pro' ),
-					'errors'  => array( '_captcha' => __( 'Please complete the captcha.', 'signature-forms-pro' ) ),
+					'message' => __( 'Captcha verification failed. Please try again.', 'signature-forms' ),
+					'errors'  => array( '_captcha' => __( 'Please complete the captcha.', 'signature-forms' ) ),
 				),
 				422
 			);
@@ -308,7 +308,7 @@ class ESF_Submit {
 					}
 					$value = sanitize_text_field( $str );
 					if ( '' !== $value && ! in_array( $value, $allowed, true ) ) {
-						$errors[ $fid ] = __( 'Please choose a valid option.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please choose a valid option.', 'signature-forms' );
 					}
 					break;
 				case 'textarea':
@@ -317,33 +317,33 @@ class ESF_Submit {
 				case 'email':
 					$value = sanitize_email( $str );
 					if ( '' !== trim( $str ) && ! is_email( $value ) ) {
-						$errors[ $fid ] = __( 'Please enter a valid email address.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please enter a valid email address.', 'signature-forms' );
 					}
 					break;
 				case 'url':
 					$value = esc_url_raw( trim( $str ), array( 'http', 'https' ) );
 					if ( '' !== trim( $str ) && ( '' === $value || ! wp_http_validate_url( $value ) ) ) {
-						$errors[ $fid ] = __( 'Please enter a valid URL.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please enter a valid URL.', 'signature-forms' );
 					}
 					break;
 				case 'phone':
 					$value = sanitize_text_field( $str );
 					if ( '' !== $value && ! preg_match( '/^\+?[0-9\s\-\(\)\.]{6,20}$/', $value ) ) {
-						$errors[ $fid ] = __( 'Please enter a valid phone number.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please enter a valid phone number.', 'signature-forms' );
 					}
 					break;
 				case 'number':
 					$value = trim( $str );
 					if ( '' !== $value && ! is_numeric( $value ) ) {
-						$errors[ $fid ] = __( 'Please enter a valid number.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please enter a valid number.', 'signature-forms' );
 					} elseif ( '' !== $value && ( ( isset( $f['min'] ) && '' !== $f['min'] && (float) $value < (float) $f['min'] ) || ( isset( $f['max'] ) && '' !== $f['max'] && (float) $value > (float) $f['max'] ) ) ) {
-						$errors[ $fid ] = __( 'Number is out of the allowed range.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Number is out of the allowed range.', 'signature-forms' );
 					}
 					break;
 				case 'time':
 					$value = sanitize_text_field( $str );
 					if ( '' !== $value && ! preg_match( '/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value ) ) {
-						$errors[ $fid ] = __( 'Please enter a valid time.', 'signature-forms-pro' );
+						$errors[ $fid ] = __( 'Please enter a valid time.', 'signature-forms' );
 					} elseif ( '' !== $value ) {
 						$extra['iso'] = $value;
 						$value        = gmdate( get_option( 'time_format', 'g:i a' ), strtotime( '2000-01-01 ' . $value ) );
@@ -359,7 +359,7 @@ class ESF_Submit {
 					if ( '' !== $value ) {
 						$dt = DateTime::createFromFormat( 'Y-m-d', $value );
 						if ( ! $dt || $dt->format( 'Y-m-d' ) !== $value ) {
-							$errors[ $fid ] = __( 'Please enter a valid date.', 'signature-forms-pro' );
+							$errors[ $fid ] = __( 'Please enter a valid date.', 'signature-forms' );
 						} else {
 							$extra['iso'] = $value;
 							$value        = $dt->format( ! empty( $f['date_format'] ) ? $f['date_format'] : 'd-m-Y' );
@@ -395,13 +395,13 @@ class ESF_Submit {
 					}
 					break;
 				case 'consent':
-					$value = ! empty( $raw ) ? __( 'Agreed', 'signature-forms-pro' ) : '';
+					$value = ! empty( $raw ) ? __( 'Agreed', 'signature-forms' ) : '';
 					break;
 				case 'signature':
 					if ( '' !== $str ) {
 						$png = self::decode_signature( $str );
 						if ( false === $png ) {
-							$errors[ $fid ] = __( 'The signature could not be read. Please sign again.', 'signature-forms-pro' );
+							$errors[ $fid ] = __( 'The signature could not be read. Please sign again.', 'signature-forms' );
 						} else {
 							$sigs[ $fid ] = $png;
 							$value        = 'signed';
@@ -426,20 +426,20 @@ class ESF_Submit {
 				$len = function_exists( 'mb_strlen' ) ? mb_strlen( $str ) : strlen( $str );
 				if ( ! empty( $f['minlength'] ) && $len < (int) $f['minlength'] ) {
 					/* translators: %d: number of characters */
-					$errors[ $fid ] = sprintf( __( 'Please enter at least %d characters.', 'signature-forms-pro' ), (int) $f['minlength'] );
+					$errors[ $fid ] = sprintf( __( 'Please enter at least %d characters.', 'signature-forms' ), (int) $f['minlength'] );
 				} elseif ( ! empty( $f['maxlength'] ) && $len > (int) $f['maxlength'] ) {
 					/* translators: %d: number of characters */
-					$errors[ $fid ] = sprintf( __( 'Please enter no more than %d characters.', 'signature-forms-pro' ), (int) $f['maxlength'] );
+					$errors[ $fid ] = sprintf( __( 'Please enter no more than %d characters.', 'signature-forms' ), (int) $f['maxlength'] );
 				}
 			}
 
 			if ( $required && '' === $value && ! isset( $errors[ $fid ] ) ) {
 				if ( 'consent' === $f['type'] ) {
-					$errors[ $fid ] = __( 'You must agree to continue.', 'signature-forms-pro' );
+					$errors[ $fid ] = __( 'You must agree to continue.', 'signature-forms' );
 				} elseif ( 'signature' === $f['type'] ) {
-					$errors[ $fid ] = __( 'Please provide your signature.', 'signature-forms-pro' );
+					$errors[ $fid ] = __( 'Please provide your signature.', 'signature-forms' );
 				} else {
-					$errors[ $fid ] = __( 'This field is required.', 'signature-forms-pro' );
+					$errors[ $fid ] = __( 'This field is required.', 'signature-forms' );
 				}
 			}
 
@@ -458,7 +458,7 @@ class ESF_Submit {
 		if ( $errors ) {
 			self::reply_error(
 				array(
-					'message' => __( 'Please correct the highlighted fields.', 'signature-forms-pro' ),
+					'message' => __( 'Please correct the highlighted fields.', 'signature-forms' ),
 					'errors'  => $errors,
 				),
 				422
@@ -544,17 +544,17 @@ class ESF_Submit {
 				continue;
 			}
 			if ( UPLOAD_ERR_OK !== (int) $errs[ $i ] || ! is_uploaded_file( $tmp[ $i ] ) ) {
-				return new WP_Error( 'upload', __( 'The file could not be uploaded. Please try again.', 'signature-forms-pro' ) );
+				return new WP_Error( 'upload', __( 'The file could not be uploaded. Please try again.', 'signature-forms' ) );
 			}
 			$name  = sanitize_file_name( $n );
 			$ext   = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
 			$check = wp_check_filetype_and_ext( $tmp[ $i ], $name );
 			if ( ! in_array( $ext, $allowed, true ) || empty( $check['ext'] ) || ! in_array( strtolower( $check['ext'] ), $allowed, true ) ) {
-				return new WP_Error( 'upload', __( 'This file type is not allowed.', 'signature-forms-pro' ) );
+				return new WP_Error( 'upload', __( 'This file type is not allowed.', 'signature-forms' ) );
 			}
 			if ( (int) $sizes[ $i ] > $max ) {
 				/* translators: %s: size in MB */
-				return new WP_Error( 'upload', sprintf( __( 'File is too large. Maximum size is %s MB.', 'signature-forms-pro' ), $max / MB_IN_BYTES ) );
+				return new WP_Error( 'upload', sprintf( __( 'File is too large. Maximum size is %s MB.', 'signature-forms' ), $max / MB_IN_BYTES ) );
 			}
 			$out[] = array(
 				'tmp'  => $tmp[ $i ],
@@ -563,7 +563,7 @@ class ESF_Submit {
 		}
 		if ( count( $out ) > $max_n ) {
 			/* translators: %d: number of files */
-			return new WP_Error( 'upload', sprintf( __( 'You can upload up to %d files.', 'signature-forms-pro' ), $max_n ) );
+			return new WP_Error( 'upload', sprintf( __( 'You can upload up to %d files.', 'signature-forms' ), $max_n ) );
 		}
 		return $out;
 	}
