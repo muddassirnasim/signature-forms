@@ -4,7 +4,7 @@ Tags: signature form, e-signature, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.6
+Stable tag: 1.4.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,9 @@ In your uploads folder, under esign-forms. The folders are protected from direct
 Yes, it stores the answers that visitors submit, in the database, until you delete them. Use the Entries screen to delete them. The plugin does not add any tracking.
 
 == Changelog ==
+= 1.4.7 =
+* Email Delivery now checks your domain's SPF, DKIM and DMARC records and shows step-by-step fixes for anything missing, so form emails reach the inbox instead of Spam.
+* Clearer wording: "Sent" means the mail server accepted the email.
 = 1.4.6 =
 * If the mail server refuses a sender address that is not on your website domain, the email is sent again from the no-reply address, so it still arrives.
 * The sender address field shows a warning when the address is not on your website domain.
