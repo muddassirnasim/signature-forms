@@ -42,7 +42,7 @@ class ESF_DB {
 				'esf_settings',
 				array(
 					'from_name'  => get_bloginfo( 'name' ),
-					'from_email' => '',
+					'from_email' => ESF_Mailer::default_from_email(),
 				),
 				false
 			);

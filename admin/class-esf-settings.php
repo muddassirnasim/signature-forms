@@ -35,7 +35,8 @@ class ESF_Settings {
 			$v = isset( $in[ $k ] ) ? $in[ $k ] : '';
 			switch ( $k ) {
 				case 'from_email':
-					$out[ $k ] = sanitize_email( $v );
+					// Empty means "use the no-reply address on this site's domain".
+					$out[ $k ] = is_email( sanitize_email( $v ) ) ? sanitize_email( $v ) : ESF_Mailer::default_from_email();
 					break;
 				case 'email_logo':
 					$out[ $k ] = esc_url_raw( $v );
@@ -154,7 +155,7 @@ class ESF_Settings {
 		echo '<input type="hidden" name="action" value="esf_save_settings">';
 		echo '<div class="esf-card"><h2>' . esc_html__( 'Email sender', 'signature-forms' ) . '</h2>';
 		$r( __( 'From name', 'signature-forms' ), '<input class="regular-text" name="esf[from_name]" value="' . esc_attr( $o['from_name'] ) . '">' );
-		$r( __( 'Sender address', 'signature-forms' ), '<input class="regular-text" type="email" name="esf[from_email]" value="' . esc_attr( $o['from_email'] ) . '" placeholder="' . esc_attr( ESF_Mailer::default_from_email() ) . '">', __( 'Leave empty to use your website address (shown as the placeholder). Free email domains such as Gmail are often rejected when the website sends mail.', 'signature-forms' ) );
+		$r( __( 'Sender address', 'signature-forms' ), '<input class="regular-text" type="email" name="esf[from_email]" value="' . esc_attr( '' !== $o['from_email'] ? $o['from_email'] : ESF_Mailer::default_from_email() ) . '">', __( 'All emails are sent from this no-reply address by default. Replies go to the person who filled in the form. Use an address on your own website domain.', 'signature-forms' ) );
 		$r( __( 'Email logo', 'signature-forms' ), '<input class="regular-text" type="url" name="esf[email_logo]" value="' . esc_attr( $o['email_logo'] ) . '" placeholder="' . esc_attr( ESF_Mailer::site_logo_url() ) . '"><p class="esf-logo-preview">' . ( ESF_Mailer::site_logo_url() ? '<img src="' . esc_url( ESF_Mailer::site_logo_url() ) . '" alt="">' : '' ) . '</p>', __( 'Leave empty to use your site logo (Appearance → Customize → Site Identity). Paste a URL to use a different logo in emails.', 'signature-forms' ) );
 		$r( __( 'Email footer', 'signature-forms' ), '<textarea class="large-text" rows="2" name="esf[email_footer]">' . esc_textarea( $o['email_footer'] ) . '</textarea>' );
 		echo '</div><div class="esf-card"><h2>' . esc_html__( 'SMTP (optional)', 'signature-forms' ) . '</h2><p class="esf-intro">' . esc_html__( 'Leave off if you already use an SMTP plugin (WP Mail SMTP, FluentSMTP, etc.). Turn on to send form emails through your mail server, e.g. Google Workspace, Microsoft 365, Brevo or your host.', 'signature-forms' ) . '</p>';
