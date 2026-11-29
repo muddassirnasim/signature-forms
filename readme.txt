@@ -4,7 +4,7 @@ Tags: signature form, e-signature, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.8
+Stable tag: 1.4.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,8 @@ In your uploads folder, under esign-forms. The folders are protected from direct
 Yes, it stores the answers that visitors submit, in the database, until you delete them. Use the Entries screen to delete them. The plugin does not add any tracking.
 
 == Changelog ==
+= 1.4.9 =
+* The email logo preview in Settings shows the logo URL you type, as you type.
 = 1.4.8 =
 * Never miss a submission: if no email reaches your team (notification off, conditions not met or sending failed), a backup copy with all the answers goes to the backup recipients (the site admin by default).
 * Failed emails are retried automatically after 10 minutes, 1 hour and 6 hours.
