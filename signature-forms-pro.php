@@ -1,22 +1,22 @@
 <?php
 /**
- * Plugin Name:       E-Signature Form Builder
+ * Plugin Name:       Signature Forms Pro
  * Description:       Multi-step form builder with e-signature (draw, type or upload), email notifications, PDF copies, file uploads and captcha.
- * Version:           1.3.0
+ * Version:           1.3.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Nasim Miah
  * Plugin URI:        https://profiles.wordpress.org/muddassirnasim/
  * Author URI:        https://profiles.wordpress.org/muddassirnasim/
  * License:           GPL-2.0-or-later
- * Text Domain:       e-signature-form-builder
+ * Text Domain:       signature-forms-pro
  *
  * @package ESF
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ESF_VERSION', '1.3.0' );
+define( 'ESF_VERSION', '1.3.1' );
 define( 'ESF_FILE', __FILE__ );
 define( 'ESF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ESF_URL', plugin_dir_url( __FILE__ ) );

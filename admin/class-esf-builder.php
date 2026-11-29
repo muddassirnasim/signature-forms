@@ -25,11 +25,11 @@ class ESF_Builder {
 	public static function save() {
 		$id = absint( esf_request( 'form_id', 'POST' ) );
 		if ( ! current_user_can( ESF_Admin::CAP ) || ! check_admin_referer( 'esf_save_form_' . $id ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'e-signature-form-builder' ) );
+			wp_die( esc_html__( 'Not allowed.', 'signature-forms-pro' ) );
 		}
 		$post = get_post( $id );
 		if ( ! $post || ESF_Forms::CPT !== $post->post_type ) {
-			wp_die( esc_html__( 'Form not found.', 'e-signature-form-builder' ) );
+			wp_die( esc_html__( 'Form not found.', 'signature-forms-pro' ) );
 		}
 		$fields = isset( $_POST['esf_fields_json'] ) ? json_decode( wp_unslash( $_POST['esf_fields_json'] ), true ) : array(); // phpcs:ignore -- sanitized in save_fields.
 		ESF_Forms::save_fields( $id, is_array( $fields ) ? $fields : array() );
@@ -131,7 +131,7 @@ class ESF_Builder {
 		$id   = absint( esf_request( 'form_id' ) );
 		$post = get_post( $id );
 		if ( ! $post || ESF_Forms::CPT !== $post->post_type ) {
-			echo '<div class="wrap"><p>' . esc_html__( 'Form not found.', 'e-signature-form-builder' ) . '</p></div>';
+			echo '<div class="wrap"><p>' . esc_html__( 'Form not found.', 'signature-forms-pro' ) . '</p></div>';
 			return;
 		}
 		$fields = ESF_Forms::get_fields( $id );
@@ -140,27 +140,27 @@ class ESF_Builder {
 		$tab    = sanitize_key( esf_request( 'tab', 'GET', 'fields' ) );
 		$types  = ESF_Forms::field_types();
 		$tabs   = array(
-			'fields'       => array( __( 'Form Fields', 'e-signature-form-builder' ), 'edit-page' ),
-			'behaviour'    => array( __( 'Behaviour', 'e-signature-form-builder' ), 'randomize' ),
-			'emails'       => array( __( 'Email Notifications', 'e-signature-form-builder' ), 'email-alt' ),
-			'pdf'          => array( __( 'PDF', 'e-signature-form-builder' ), 'pdf' ),
-			'integrations' => array( __( 'Integrations', 'e-signature-form-builder' ), 'admin-plugins' ),
-			'appearance'   => array( __( 'Appearance', 'e-signature-form-builder' ), 'art' ),
+			'fields'       => array( __( 'Form Fields', 'signature-forms-pro' ), 'edit-page' ),
+			'behaviour'    => array( __( 'Behaviour', 'signature-forms-pro' ), 'randomize' ),
+			'emails'       => array( __( 'Email Notifications', 'signature-forms-pro' ), 'email-alt' ),
+			'pdf'          => array( __( 'PDF', 'signature-forms-pro' ), 'pdf' ),
+			'integrations' => array( __( 'Integrations', 'signature-forms-pro' ), 'admin-plugins' ),
+			'appearance'   => array( __( 'Appearance', 'signature-forms-pro' ), 'art' ),
 		);
-		$pages  = array( '' => __( '— Select a page —', 'e-signature-form-builder' ) );
+		$pages  = array( '' => __( '— Select a page —', 'signature-forms-pro' ) );
 		foreach ( get_pages( array( 'sort_column' => 'post_title' ) ) as $p ) {
 			$pages[ $p->ID ] = $p->post_title ? $p->post_title : '#' . $p->ID;
 		}
 		$captchas = array(
-			'none'         => __( 'None (honeypot only)', 'e-signature-form-builder' ),
-			'recaptcha_v2' => 'Google reCAPTCHA v2' . ( esf_option( 'recaptcha_v2_site' ) ? '' : ' – ' . __( 'keys not set', 'e-signature-form-builder' ) ),
-			'recaptcha_v3' => 'Google reCAPTCHA v3' . ( esf_option( 'recaptcha_v3_site' ) ? '' : ' – ' . __( 'keys not set', 'e-signature-form-builder' ) ),
-			'hcaptcha'     => 'hCaptcha' . ( esf_option( 'hcaptcha_site' ) ? '' : ' – ' . __( 'keys not set', 'e-signature-form-builder' ) ),
-			'turnstile'    => 'Cloudflare Turnstile' . ( esf_option( 'turnstile_site' ) ? '' : ' – ' . __( 'keys not set', 'e-signature-form-builder' ) ),
+			'none'         => __( 'None (honeypot only)', 'signature-forms-pro' ),
+			'recaptcha_v2' => 'Google reCAPTCHA v2' . ( esf_option( 'recaptcha_v2_site' ) ? '' : ' – ' . __( 'keys not set', 'signature-forms-pro' ) ),
+			'recaptcha_v3' => 'Google reCAPTCHA v3' . ( esf_option( 'recaptcha_v3_site' ) ? '' : ' – ' . __( 'keys not set', 'signature-forms-pro' ) ),
+			'hcaptcha'     => 'hCaptcha' . ( esf_option( 'hcaptcha_site' ) ? '' : ' – ' . __( 'keys not set', 'signature-forms-pro' ) ),
+			'turnstile'    => 'Cloudflare Turnstile' . ( esf_option( 'turnstile_site' ) ? '' : ' – ' . __( 'keys not set', 'signature-forms-pro' ) ),
 		);
 		$preview  = add_query_arg( 'esf_preview', $id, home_url( '/' ) );
 		?>
-		<div class="wrap esf-admin esf-builder-wrap"><h1 class="screen-reader-text"><?php esc_html_e( 'Edit form', 'e-signature-form-builder' ); ?></h1><hr class="wp-header-end">
+		<div class="wrap esf-admin esf-builder-wrap"><h1 class="screen-reader-text"><?php esc_html_e( 'Edit form', 'signature-forms-pro' ); ?></h1><hr class="wp-header-end">
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="esf-builder-form">
 				<?php wp_nonce_field( 'esf_save_form_' . $id ); ?>
 				<input type="hidden" name="action" value="esf_save_form">
@@ -170,20 +170,20 @@ class ESF_Builder {
 				<textarea name="esf_notifications_json" id="esf-notifications-json" hidden><?php echo esc_textarea( wp_json_encode( $notes ) ); ?></textarea>
 
 				<div class="esf-builder-top">
-					<a class="esf-back" href="<?php echo esc_url( admin_url( 'admin.php?page=esf-forms' ) ); ?>">&larr; <?php esc_html_e( 'All forms', 'e-signature-form-builder' ); ?></a>
-					<input type="text" name="post_title" class="esf-title-input" value="<?php echo esc_attr( $post->post_title ); ?>" aria-label="<?php esc_attr_e( 'Form name', 'e-signature-form-builder' ); ?>">
-					<code class="esf-copy" title="<?php esc_attr_e( 'Click to copy', 'e-signature-form-builder' ); ?>">[esign_form id="<?php echo (int) $id; ?>"]</code>
+					<a class="esf-back" href="<?php echo esc_url( admin_url( 'admin.php?page=esf-forms' ) ); ?>">&larr; <?php esc_html_e( 'All forms', 'signature-forms-pro' ); ?></a>
+					<input type="text" name="post_title" class="esf-title-input" value="<?php echo esc_attr( $post->post_title ); ?>" aria-label="<?php esc_attr_e( 'Form name', 'signature-forms-pro' ); ?>">
+					<code class="esf-copy" title="<?php esc_attr_e( 'Click to copy', 'signature-forms-pro' ); ?>">[esign_form id="<?php echo (int) $id; ?>"]</code>
 					<span class="esf-top-spacer"></span>
-					<span class="esf-dirty" hidden><?php esc_html_e( 'Unsaved changes', 'e-signature-form-builder' ); ?></span>
-					<select name="post_status"><option value="publish"<?php selected( 'publish', $post->post_status ); ?>><?php esc_html_e( 'Published', 'e-signature-form-builder' ); ?></option><option value="draft"<?php selected( 'draft', $post->post_status ); ?>><?php esc_html_e( 'Draft', 'e-signature-form-builder' ); ?></option></select>
-					<a class="button" target="_blank" href="<?php echo esc_url( $preview ); ?>"><span class="dashicons dashicons-visibility" style="vertical-align:-4px"></span> <?php esc_html_e( 'Preview', 'e-signature-form-builder' ); ?></a>
-					<button class="button button-primary esf-btn-lg" type="submit"><?php esc_html_e( 'Save form', 'e-signature-form-builder' ); ?></button>
+					<span class="esf-dirty" hidden><?php esc_html_e( 'Unsaved changes', 'signature-forms-pro' ); ?></span>
+					<select name="post_status"><option value="publish"<?php selected( 'publish', $post->post_status ); ?>><?php esc_html_e( 'Published', 'signature-forms-pro' ); ?></option><option value="draft"<?php selected( 'draft', $post->post_status ); ?>><?php esc_html_e( 'Draft', 'signature-forms-pro' ); ?></option></select>
+					<a class="button" target="_blank" href="<?php echo esc_url( $preview ); ?>"><span class="dashicons dashicons-visibility" style="vertical-align:-4px"></span> <?php esc_html_e( 'Preview', 'signature-forms-pro' ); ?></a>
+					<button class="button button-primary esf-btn-lg" type="submit"><?php esc_html_e( 'Save form', 'signature-forms-pro' ); ?></button>
 				</div>
 				<?php ESF_Admin::notices(); ?>
 
 				<div class="esf-shell">
-				<nav class="esf-side" role="tablist" aria-label="<?php esc_attr_e( 'Customize form', 'e-signature-form-builder' ); ?>">
-					<p class="esf-side-title"><?php esc_html_e( 'Customize form', 'e-signature-form-builder' ); ?></p>
+				<nav class="esf-side" role="tablist" aria-label="<?php esc_attr_e( 'Customize form', 'signature-forms-pro' ); ?>">
+					<p class="esf-side-title"><?php esc_html_e( 'Customize form', 'signature-forms-pro' ); ?></p>
 					<?php foreach ( $tabs as $k => $t ) : ?>
 						<button type="button" role="tab" class="esf-tab<?php echo $tab === $k ? ' is-active' : ''; ?>" data-tab="<?php echo esc_attr( $k ); ?>"><span class="dashicons dashicons-<?php echo esc_attr( $t[1] ); ?>"></span><?php echo esc_html( $t[0] ); ?><?php echo 'emails' === $k ? '<span class="esf-tab-count" id="esf-note-count">' . count( $notes ) . '</span>' : ''; ?></button>
 					<?php endforeach; ?>
@@ -195,10 +195,10 @@ class ESF_Builder {
 						<aside class="esf-palette">
 							<?php
 							$groups = array(
-								'basic'    => __( 'Basic', 'e-signature-form-builder' ),
-								'choice'   => __( 'Choice & date', 'e-signature-form-builder' ),
-								'advanced' => __( 'Advanced', 'e-signature-form-builder' ),
-								'layout'   => __( 'Layout', 'e-signature-form-builder' ),
+								'basic'    => __( 'Basic', 'signature-forms-pro' ),
+								'choice'   => __( 'Choice & date', 'signature-forms-pro' ),
+								'advanced' => __( 'Advanced', 'signature-forms-pro' ),
+								'layout'   => __( 'Layout', 'signature-forms-pro' ),
 							);
 							foreach ( $groups as $g => $gl ) :
 								?>
@@ -216,93 +216,93 @@ class ESF_Builder {
 							<?php endforeach; ?>
 						</aside>
 						<div class="esf-canvas">
-							<div class="esf-canvas-head"><strong><?php esc_html_e( 'Form fields', 'e-signature-form-builder' ); ?></strong><span class="esf-muted"><?php esc_html_e( 'Drag to reorder · click a field to edit · "Page break" starts a new step', 'e-signature-form-builder' ); ?></span></div>
+							<div class="esf-canvas-head"><strong><?php esc_html_e( 'Form fields', 'signature-forms-pro' ); ?></strong><span class="esf-muted"><?php esc_html_e( 'Drag to reorder · click a field to edit · "Page break" starts a new step', 'signature-forms-pro' ); ?></span></div>
 							<ul id="esf-field-list" class="esf-field-list"></ul>
-							<div class="esf-canvas-empty" hidden><?php esc_html_e( 'No fields yet. Add one from the left.', 'e-signature-form-builder' ); ?></div>
+							<div class="esf-canvas-empty" hidden><?php esc_html_e( 'No fields yet. Add one from the left.', 'signature-forms-pro' ); ?></div>
 						</div>
 					</div>
 				</section>
 
 				<section class="esf-panel" data-panel="behaviour"<?php echo 'behaviour' === $tab ? '' : ' hidden'; ?>>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'After submission', 'e-signature-form-builder' ); ?></h2>
+						<h2><?php esc_html_e( 'After submission', 'signature-forms-pro' ); ?></h2>
 						<div class="esf-choice-cards">
-							<label class="esf-choice-card"><input type="radio" name="esf_settings[after_submit]" value="message"<?php checked( 'message', $s['after_submit'] ); ?>><span class="dashicons dashicons-format-chat"></span><strong><?php esc_html_e( 'Show a message', 'e-signature-form-builder' ); ?></strong><small><?php esc_html_e( 'Thank-you message on the same page.', 'e-signature-form-builder' ); ?></small></label>
-							<label class="esf-choice-card"><input type="radio" name="esf_settings[after_submit]" value="redirect"<?php checked( 'redirect', $s['after_submit'] ); ?>><span class="dashicons dashicons-external"></span><strong><?php esc_html_e( 'Redirect to a page', 'e-signature-form-builder' ); ?></strong><small><?php esc_html_e( 'Send people to a thank-you page or URL.', 'e-signature-form-builder' ); ?></small></label>
+							<label class="esf-choice-card"><input type="radio" name="esf_settings[after_submit]" value="message"<?php checked( 'message', $s['after_submit'] ); ?>><span class="dashicons dashicons-format-chat"></span><strong><?php esc_html_e( 'Show a message', 'signature-forms-pro' ); ?></strong><small><?php esc_html_e( 'Thank-you message on the same page.', 'signature-forms-pro' ); ?></small></label>
+							<label class="esf-choice-card"><input type="radio" name="esf_settings[after_submit]" value="redirect"<?php checked( 'redirect', $s['after_submit'] ); ?>><span class="dashicons dashicons-external"></span><strong><?php esc_html_e( 'Redirect to a page', 'signature-forms-pro' ); ?></strong><small><?php esc_html_e( 'Send people to a thank-you page or URL.', 'signature-forms-pro' ); ?></small></label>
 						</div>
 						<div class="esf-when" data-when="after_submit=message">
-							<?php echo self::row( __( 'Success message', 'e-signature-form-builder' ), self::textarea( $s, 'success_message', 3 ), esc_html__( 'Merge tags like {name}, {entry_id} and field tags work here.', 'e-signature-form-builder' ) ); // phpcs:ignore ?>
-							<?php echo self::row( __( 'Hide form', 'e-signature-form-builder' ), self::toggle( $s, 'hide_form_on_success', __( 'Hide the form after a successful submission', 'e-signature-form-builder' ) ) ); // phpcs:ignore ?>
+							<?php echo self::row( __( 'Success message', 'signature-forms-pro' ), self::textarea( $s, 'success_message', 3 ), esc_html__( 'Merge tags like {name}, {entry_id} and field tags work here.', 'signature-forms-pro' ) ); // phpcs:ignore ?>
+							<?php echo self::row( __( 'Hide form', 'signature-forms-pro' ), self::toggle( $s, 'hide_form_on_success', __( 'Hide the form after a successful submission', 'signature-forms-pro' ) ) ); // phpcs:ignore ?>
 						</div>
 						<div class="esf-when" data-when="after_submit=redirect">
-							<?php echo self::row( __( 'Redirect to page', 'e-signature-form-builder' ), self::select( $s, 'redirect_page', $pages, 'class="esf-wide-select"' ), esc_html__( 'Choose a page on this site…', 'e-signature-form-builder' ) ); // phpcs:ignore ?>
-							<?php echo self::row( __( '…or a custom URL', 'e-signature-form-builder' ), self::text( $s, 'redirect_url', 'url', 'placeholder="https://"' ), esc_html__( 'Used when no page is selected. Tags work, e.g. https://example.com/thanks?ref={entry_id}', 'e-signature-form-builder' ) ); // phpcs:ignore ?>
-							<?php echo self::row( __( 'New tab', 'e-signature-form-builder' ), self::toggle( $s, 'redirect_new_tab', __( 'Open the redirect in a new tab (shows the success message here)', 'e-signature-form-builder' ) ) ); // phpcs:ignore ?>
+							<?php echo self::row( __( 'Redirect to page', 'signature-forms-pro' ), self::select( $s, 'redirect_page', $pages, 'class="esf-wide-select"' ), esc_html__( 'Choose a page on this site…', 'signature-forms-pro' ) ); // phpcs:ignore ?>
+							<?php echo self::row( __( '…or a custom URL', 'signature-forms-pro' ), self::text( $s, 'redirect_url', 'url', 'placeholder="https://"' ), esc_html__( 'Used when no page is selected. Tags work, e.g. https://example.com/thanks?ref={entry_id}', 'signature-forms-pro' ) ); // phpcs:ignore ?>
+							<?php echo self::row( __( 'New tab', 'signature-forms-pro' ), self::toggle( $s, 'redirect_new_tab', __( 'Open the redirect in a new tab (shows the success message here)', 'signature-forms-pro' ) ) ); // phpcs:ignore ?>
 						</div>
 					</div>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Steps & buttons', 'e-signature-form-builder' ); ?></h2>
+						<h2><?php esc_html_e( 'Steps & buttons', 'signature-forms-pro' ); ?></h2>
 						<?php
-						echo self::row( __( 'Progress indicator', 'e-signature-form-builder' ), self::select( $s, 'progress', array( 'steps' => __( 'Numbered steps', 'e-signature-form-builder' ), 'bar' => __( 'Progress bar', 'e-signature-form-builder' ), 'none' => __( 'None', 'e-signature-form-builder' ) ) ), esc_html__( 'Shown only when the form has page breaks.', 'e-signature-form-builder' ) ); // phpcs:ignore
-						echo self::row( __( 'First step name', 'e-signature-form-builder' ), self::text( $s, 'first_step_label' ) ); // phpcs:ignore
-						echo self::row( __( 'Button labels', 'e-signature-form-builder' ), '<div class="esf-inline-inputs">' . self::text( $s, 'prev_text', 'text', 'class="small-input" aria-label="Previous"' ) . self::text( $s, 'next_text', 'text', 'class="small-input" aria-label="Next"' ) . self::text( $s, 'submit_text', 'text', 'class="small-input" aria-label="Submit"' ) . '</div>', esc_html__( 'Previous · Next · Submit', 'e-signature-form-builder' ) ); // phpcs:ignore
+						echo self::row( __( 'Progress indicator', 'signature-forms-pro' ), self::select( $s, 'progress', array( 'steps' => __( 'Numbered steps', 'signature-forms-pro' ), 'bar' => __( 'Progress bar', 'signature-forms-pro' ), 'none' => __( 'None', 'signature-forms-pro' ) ) ), esc_html__( 'Shown only when the form has page breaks.', 'signature-forms-pro' ) ); // phpcs:ignore
+						echo self::row( __( 'First step name', 'signature-forms-pro' ), self::text( $s, 'first_step_label' ) ); // phpcs:ignore
+						echo self::row( __( 'Button labels', 'signature-forms-pro' ), '<div class="esf-inline-inputs">' . self::text( $s, 'prev_text', 'text', 'class="small-input" aria-label="Previous"' ) . self::text( $s, 'next_text', 'text', 'class="small-input" aria-label="Next"' ) . self::text( $s, 'submit_text', 'text', 'class="small-input" aria-label="Submit"' ) . '</div>', esc_html__( 'Previous · Next · Submit', 'signature-forms-pro' ) ); // phpcs:ignore
 						?>
 					</div>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Availability', 'e-signature-form-builder' ); ?></h2>
+						<h2><?php esc_html_e( 'Availability', 'signature-forms-pro' ); ?></h2>
 						<?php
-						echo self::row( __( 'Open from', 'e-signature-form-builder' ), self::text( $s, 'open_date', 'datetime-local' ), esc_html__( 'Optional. Leave empty to accept submissions right away.', 'e-signature-form-builder' ) ); // phpcs:ignore
-						echo self::row( __( 'Close on', 'e-signature-form-builder' ), self::text( $s, 'close_date', 'datetime-local' ) ); // phpcs:ignore
-						echo self::row( __( 'Submission limit', 'e-signature-form-builder' ), self::text( $s, 'entry_limit', 'number', 'class="small-text" min="0"' ), esc_html__( 'Close the form after this many entries. Empty = unlimited.', 'e-signature-form-builder' ) ); // phpcs:ignore
-						echo self::row( __( 'Closed message', 'e-signature-form-builder' ), self::textarea( $s, 'closed_message', 2 ) ); // phpcs:ignore
-						echo self::row( __( 'Logged-in users only', 'e-signature-form-builder' ), self::toggle( $s, 'require_login', __( 'Only allow logged-in users to fill the form', 'e-signature-form-builder' ) ) ); // phpcs:ignore
+						echo self::row( __( 'Open from', 'signature-forms-pro' ), self::text( $s, 'open_date', 'datetime-local' ), esc_html__( 'Optional. Leave empty to accept submissions right away.', 'signature-forms-pro' ) ); // phpcs:ignore
+						echo self::row( __( 'Close on', 'signature-forms-pro' ), self::text( $s, 'close_date', 'datetime-local' ) ); // phpcs:ignore
+						echo self::row( __( 'Submission limit', 'signature-forms-pro' ), self::text( $s, 'entry_limit', 'number', 'class="small-text" min="0"' ), esc_html__( 'Close the form after this many entries. Empty = unlimited.', 'signature-forms-pro' ) ); // phpcs:ignore
+						echo self::row( __( 'Closed message', 'signature-forms-pro' ), self::textarea( $s, 'closed_message', 2 ) ); // phpcs:ignore
+						echo self::row( __( 'Logged-in users only', 'signature-forms-pro' ), self::toggle( $s, 'require_login', __( 'Only allow logged-in users to fill the form', 'signature-forms-pro' ) ) ); // phpcs:ignore
 						?>
 					</div>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Data & spam protection', 'e-signature-form-builder' ); ?></h2>
+						<h2><?php esc_html_e( 'Data & spam protection', 'signature-forms-pro' ); ?></h2>
 						<?php
-						echo self::row( __( 'Store entries', 'e-signature-form-builder' ), self::toggle( $s, 'store_entries', __( 'Save submissions in the database (Entries page)', 'e-signature-form-builder' ) ) ); // phpcs:ignore
-						echo self::row( __( 'Honeypot', 'e-signature-form-builder' ), self::toggle( $s, 'honeypot', __( 'Invisible honeypot + rate limiting', 'e-signature-form-builder' ) ) ); // phpcs:ignore
-						echo self::row( __( 'Captcha', 'e-signature-form-builder' ), self::select( $s, 'captcha', $captchas ), sprintf( /* translators: %s: link */ esc_html__( 'Add keys under %s.', 'e-signature-form-builder' ), '<a href="' . esc_url( admin_url( 'admin.php?page=esf-settings' ) ) . '">' . esc_html__( 'E-Signature Form Builder → Settings', 'e-signature-form-builder' ) . '</a>' ) ); // phpcs:ignore
+						echo self::row( __( 'Store entries', 'signature-forms-pro' ), self::toggle( $s, 'store_entries', __( 'Save submissions in the database (Entries page)', 'signature-forms-pro' ) ) ); // phpcs:ignore
+						echo self::row( __( 'Honeypot', 'signature-forms-pro' ), self::toggle( $s, 'honeypot', __( 'Invisible honeypot + rate limiting', 'signature-forms-pro' ) ) ); // phpcs:ignore
+						echo self::row( __( 'Captcha', 'signature-forms-pro' ), self::select( $s, 'captcha', $captchas ), sprintf( /* translators: %s: link */ esc_html__( 'Add keys under %s.', 'signature-forms-pro' ), '<a href="' . esc_url( admin_url( 'admin.php?page=esf-settings' ) ) . '">' . esc_html__( 'Signature Forms Pro → Settings', 'signature-forms-pro' ) . '</a>' ) ); // phpcs:ignore
 						?>
 					</div>
 				</section>
 
 				<section class="esf-panel" data-panel="emails"<?php echo 'emails' === $tab ? '' : ' hidden'; ?>>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Email Notifications', 'e-signature-form-builder' ); ?></h2>
-						<p class="esf-intro"><?php esc_html_e( 'Send customised emails to your team and to the person who filled the form. Each notification can go to several people (separate addresses with commas), be routed by answers, or only send when conditions match.', 'e-signature-form-builder' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=esf-settings' ) ); ?>"><?php esc_html_e( 'Set up SMTP for reliable delivery.', 'e-signature-form-builder' ); ?></a></p>
+						<h2><?php esc_html_e( 'Email Notifications', 'signature-forms-pro' ); ?></h2>
+						<p class="esf-intro"><?php esc_html_e( 'Send customised emails to your team and to the person who filled the form. Each notification can go to several people (separate addresses with commas), be routed by answers, or only send when conditions match.', 'signature-forms-pro' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=esf-settings' ) ); ?>"><?php esc_html_e( 'Set up SMTP for reliable delivery.', 'signature-forms-pro' ); ?></a></p>
 						<ul class="esf-notes" id="esf-notes"></ul>
-						<button type="button" class="esf-add-note" id="esf-add-note"><span class="dashicons dashicons-plus-alt2"></span><?php esc_html_e( 'Add email notification', 'e-signature-form-builder' ); ?></button>
+						<button type="button" class="esf-add-note" id="esf-add-note"><span class="dashicons dashicons-plus-alt2"></span><?php esc_html_e( 'Add email notification', 'signature-forms-pro' ); ?></button>
 					</div>
 				</section>
 
 				<section class="esf-panel" data-panel="pdf"<?php echo 'pdf' === $tab ? '' : ' hidden'; ?>>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'PDF of each submission', 'e-signature-form-builder' ); ?></h2>
-						<p class="esf-intro"><?php esc_html_e( 'A clean A4 PDF with every answer and the signature image is generated for each entry. Attach it to any email notification (Advanced tab) and download it from the entry screen.', 'e-signature-form-builder' ); ?></p>
+						<h2><?php esc_html_e( 'PDF of each submission', 'signature-forms-pro' ); ?></h2>
+						<p class="esf-intro"><?php esc_html_e( 'A clean A4 PDF with every answer and the signature image is generated for each entry. Attach it to any email notification (Advanced tab) and download it from the entry screen.', 'signature-forms-pro' ); ?></p>
 						<?php
-						echo self::row( __( 'Enable PDF', 'e-signature-form-builder' ), self::toggle( $s, 'pdf_enabled', __( 'Generate PDFs for this form', 'e-signature-form-builder' ) ) ); // phpcs:ignore
-						echo self::row( __( 'PDF title', 'e-signature-form-builder' ), self::text( $s, 'pdf_title' ), esc_html__( 'Supports tags, e.g. NEA Form – {deceased_name}', 'e-signature-form-builder' ) ); // phpcs:ignore
+						echo self::row( __( 'Enable PDF', 'signature-forms-pro' ), self::toggle( $s, 'pdf_enabled', __( 'Generate PDFs for this form', 'signature-forms-pro' ) ) ); // phpcs:ignore
+						echo self::row( __( 'PDF title', 'signature-forms-pro' ), self::text( $s, 'pdf_title' ), esc_html__( 'Supports tags, e.g. NEA Form – {deceased_name}', 'signature-forms-pro' ) ); // phpcs:ignore
 						?>
 					</div>
 				</section>
 
 				<section class="esf-panel" data-panel="integrations"<?php echo 'integrations' === $tab ? '' : ' hidden'; ?>>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Webhook', 'e-signature-form-builder' ); ?></h2>
-						<p class="esf-intro"><?php esc_html_e( 'Send every submission as JSON to another app — Zapier, Make, n8n, Google Apps Script, your CRM — to connect Google Sheets, Slack, HubSpot, Mailchimp and more.', 'e-signature-form-builder' ); ?></p>
-						<?php echo self::row( __( 'Webhook URL', 'e-signature-form-builder' ), self::text( $s, 'webhook_url', 'url', 'class="large-text" placeholder="https://hooks.zapier.com/…"' ), esc_html__( 'Payload: form_id, form_name, entry_id, submitted, fields {key: value}, labels.', 'e-signature-form-builder' ) ); // phpcs:ignore ?>
+						<h2><?php esc_html_e( 'Webhook', 'signature-forms-pro' ); ?></h2>
+						<p class="esf-intro"><?php esc_html_e( 'Send every submission as JSON to another app — Zapier, Make, n8n, Google Apps Script, your CRM — to connect Google Sheets, Slack, HubSpot, Mailchimp and more.', 'signature-forms-pro' ); ?></p>
+						<?php echo self::row( __( 'Webhook URL', 'signature-forms-pro' ), self::text( $s, 'webhook_url', 'url', 'class="large-text" placeholder="https://hooks.zapier.com/…"' ), esc_html__( 'Payload: form_id, form_name, entry_id, submitted, fields {key: value}, labels.', 'signature-forms-pro' ) ); // phpcs:ignore ?>
 					</div>
 				</section>
 
 				<section class="esf-panel" data-panel="appearance"<?php echo 'appearance' === $tab ? '' : ' hidden'; ?>>
 					<div class="esf-card">
-						<h2><?php esc_html_e( 'Appearance', 'e-signature-form-builder' ); ?></h2>
+						<h2><?php esc_html_e( 'Appearance', 'signature-forms-pro' ); ?></h2>
 						<?php
-						echo self::row( __( 'Accent colour', 'e-signature-form-builder' ), '<input type="text" class="esf-color" name="esf_settings[accent_color]" value="' . esc_attr( $s['accent_color'] ) . '">', esc_html__( 'Buttons, progress, focus rings, email header and PDF.', 'e-signature-form-builder' ) ); // phpcs:ignore
-						echo self::row( __( 'Style', 'e-signature-form-builder' ), self::select( $s, 'style', array( 'card' => __( 'Card (white panel with shadow)', 'e-signature-form-builder' ), 'flat' => __( 'Flat (blends into the page)', 'e-signature-form-builder' ) ) ) ); // phpcs:ignore
-						echo self::row( __( 'Custom CSS', 'e-signature-form-builder' ), self::textarea( $s, 'custom_css', 6, 'large-text code' ), esc_html__( 'Optional. Target the form with .esf-wrap', 'e-signature-form-builder' ) ); // phpcs:ignore
+						echo self::row( __( 'Accent colour', 'signature-forms-pro' ), '<input type="text" class="esf-color" name="esf_settings[accent_color]" value="' . esc_attr( $s['accent_color'] ) . '">', esc_html__( 'Buttons, progress, focus rings, email header and PDF.', 'signature-forms-pro' ) ); // phpcs:ignore
+						echo self::row( __( 'Style', 'signature-forms-pro' ), self::select( $s, 'style', array( 'card' => __( 'Card (white panel with shadow)', 'signature-forms-pro' ), 'flat' => __( 'Flat (blends into the page)', 'signature-forms-pro' ) ) ) ); // phpcs:ignore
+						echo self::row( __( 'Custom CSS', 'signature-forms-pro' ), self::textarea( $s, 'custom_css', 6, 'large-text code' ), esc_html__( 'Optional. Target the form with .esf-wrap', 'signature-forms-pro' ) ); // phpcs:ignore
 						?>
 					</div>
 				</section>
@@ -313,15 +313,15 @@ class ESF_Builder {
 
 		<div class="esf-modal" id="esf-note-modal" hidden role="dialog" aria-modal="true" aria-labelledby="esf-note-modal-title">
 			<div class="esf-modal-box">
-				<div class="esf-modal-head"><h2 id="esf-note-modal-title"><?php esc_html_e( 'Email Notification', 'e-signature-form-builder' ); ?></h2><button type="button" class="esf-modal-x" aria-label="<?php esc_attr_e( 'Close', 'e-signature-form-builder' ); ?>">&times;</button></div>
+				<div class="esf-modal-head"><h2 id="esf-note-modal-title"><?php esc_html_e( 'Email Notification', 'signature-forms-pro' ); ?></h2><button type="button" class="esf-modal-x" aria-label="<?php esc_attr_e( 'Close', 'signature-forms-pro' ); ?>">&times;</button></div>
 				<nav class="esf-modal-tabs">
-					<button type="button" data-mtab="email" class="is-active"><?php esc_html_e( 'Email', 'e-signature-form-builder' ); ?></button>
-					<button type="button" data-mtab="recipients"><?php esc_html_e( 'Recipients', 'e-signature-form-builder' ); ?></button>
-					<button type="button" data-mtab="advanced"><?php esc_html_e( 'Advanced', 'e-signature-form-builder' ); ?></button>
-					<button type="button" data-mtab="conditions"><?php esc_html_e( 'Conditions', 'e-signature-form-builder' ); ?></button>
+					<button type="button" data-mtab="email" class="is-active"><?php esc_html_e( 'Email', 'signature-forms-pro' ); ?></button>
+					<button type="button" data-mtab="recipients"><?php esc_html_e( 'Recipients', 'signature-forms-pro' ); ?></button>
+					<button type="button" data-mtab="advanced"><?php esc_html_e( 'Advanced', 'signature-forms-pro' ); ?></button>
+					<button type="button" data-mtab="conditions"><?php esc_html_e( 'Conditions', 'signature-forms-pro' ); ?></button>
 				</nav>
 				<div class="esf-modal-body" id="esf-note-body"></div>
-				<div class="esf-modal-foot"><button type="button" class="button esf-modal-cancel"><?php esc_html_e( 'Cancel', 'e-signature-form-builder' ); ?></button><button type="button" class="button button-primary esf-modal-save"><?php esc_html_e( 'Apply', 'e-signature-form-builder' ); ?></button></div>
+				<div class="esf-modal-foot"><button type="button" class="button esf-modal-cancel"><?php esc_html_e( 'Cancel', 'signature-forms-pro' ); ?></button><button type="button" class="button button-primary esf-modal-save"><?php esc_html_e( 'Apply', 'signature-forms-pro' ); ?></button></div>
 			</div>
 		</div>
 		

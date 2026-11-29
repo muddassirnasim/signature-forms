@@ -111,7 +111,7 @@ class ESF_DB {
 	 */
 	public static function upload_dir() {
 		$up   = wp_upload_dir();
-		$root = trailingslashit( $up['basedir'] ) . 'e-signature-form-builder';
+		$root = trailingslashit( $up['basedir'] ) . 'signature-forms-pro';
 		return array(
 			'root' => $root,
 			'dir'  => $root . '/signatures',

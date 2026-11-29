@@ -1,4 +1,4 @@
-/* E-Signature Form Builder – admin */
+/* Signature Forms Pro – admin */
 .esf-admin { --a: #1f6f5c; --b: #e3e7eb; --m: #646e78; max-width: 1280px; }
 .esf-admin .esf-card { background: #fff; border: 1px solid var(--b); border-radius: 12px; padding: 24px 28px; margin: 0 0 20px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
 .esf-admin .esf-card h2 { margin: 0 0 16px; font-size: 16px; }
@@ -386,4 +386,16 @@ body.esf-modal-open { overflow: hidden; }
 	.esf-mail-table tr { border-bottom: 1px solid var(--b); padding: 10px 14px; }
 	.esf-mail-table td { border: 0; padding: 4px 0; max-width: none; }
 	.esf-mail-table td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--m); }
+}
+
+/* ---------- Developer credit ---------- */
+.esf-dev { display: flex; gap: 18px; align-items: center; margin-top: 24px; background: linear-gradient(135deg, #f6fbf9, #ffffff); }
+.esf-dev-photo, .esf-dev-initials { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.esf-dev-initials { display: grid; place-items: center; background: var(--a); color: #fff; font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+.esf-dev-body { min-width: 0; }
+.esf-dev-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--m); }
+.esf-dev-name { margin: 2px 0 4px; font-size: 18px; }
+.esf-dev-text { margin: 0 0 10px; color: #4a5560; max-width: 560px; }
+@media (max-width: 782px) {
+	.esf-dev { flex-direction: column; align-items: flex-start; }
 }
