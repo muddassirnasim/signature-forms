@@ -787,7 +787,7 @@ class ESF_Mailer {
 		$accent = ! empty( $settings['accent_color'] ) ? $settings['accent_color'] : '#1f6f5c';
 		$site   = esc_html( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 		// Text title only: images are often blocked until the reader allows them.
-		$head = '<span style="font-size:20px;font-weight:700;color:#ffffff">' . $site . '</span>';
+		$head   = '<span style="font-size:20px;font-weight:700;color:#ffffff">' . $site . '</span>';
 		$footer = esf_option( 'email_footer', $site );
 
 		return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
