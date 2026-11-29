@@ -176,6 +176,14 @@
 	.esf-success-icon path { stroke-dashoffset: 0; }
 }
 
+/* ---------- Friendly messages ---------- */
+.esf-required-note { margin: 0 0 18px; font-size: 13px; color: var(--esf-muted); }
+.esf-message-title { margin: 0; font-weight: 600; }
+.esf-message-list { margin: 8px 0 0; padding: 0 0 0 18px; }
+.esf-message-list li { margin: 4px 0; }
+.esf-message-list a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.esf-message-list a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
 /* ---------- v1.1 components ---------- */
 .esf-col-third { grid-column: span 1; }
 @media (min-width: 641px) {

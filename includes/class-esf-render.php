@@ -61,15 +61,15 @@ class ESF_Render {
 		return array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'i18n'    => array(
-				'required'    => __( 'This field is required.', 'signature-forms' ),
-				'email'       => __( 'Please enter a valid email address.', 'signature-forms' ),
-				'phone'       => __( 'Please enter a valid phone number.', 'signature-forms' ),
+				'required'    => __( 'Please fill in this field.', 'signature-forms' ),
+				'email'       => __( 'Please enter an email address, for example name@example.com.', 'signature-forms' ),
+				'phone'       => __( 'Please enter a phone number, for example 6123 4567.', 'signature-forms' ),
 				'number'      => __( 'Please enter a valid number.', 'signature-forms' ),
 				'url'         => __( 'Please enter a valid URL (starting with http:// or https://).', 'signature-forms' ),
 				/* translators: %d: minimum number of characters. */
 				'minlength'   => __( 'Please enter at least %d characters.', 'signature-forms' ),
-				'signature'   => __( 'Please provide your signature.', 'signature-forms' ),
-				'consent'     => __( 'You must agree to continue.', 'signature-forms' ),
+				'signature'   => __( 'Please add your signature to continue.', 'signature-forms' ),
+				'consent'     => __( 'Please tick this box to continue.', 'signature-forms' ),
 				'fileType'    => __( 'This file type is not allowed.', 'signature-forms' ),
 				/* translators: %s: maximum file size in megabytes. */
 				'fileSize'    => __( 'File is too large. Maximum size is %s MB.', 'signature-forms' ),
@@ -77,9 +77,9 @@ class ESF_Render {
 				'fileCount'   => __( 'You can upload up to %d files.', 'signature-forms' ),
 				'imageOnly'   => __( 'Please choose a PNG or JPG image.', 'signature-forms' ),
 				'captcha'     => __( 'Please complete the captcha.', 'signature-forms' ),
-				'fixErrors'   => __( 'Please correct the highlighted fields.', 'signature-forms' ),
-				'sending'     => __( 'Submitting…', 'signature-forms' ),
-				'error'       => __( 'Something went wrong. Please try again.', 'signature-forms' ),
+				'fixErrors'   => __( 'Please check these fields before you continue:', 'signature-forms' ),
+				'sending'     => __( 'Sending…', 'signature-forms' ),
+				'error'       => __( 'We could not send your form. Check your internet connection and try again. Your answers are still here.', 'signature-forms' ),
 				/* translators: 1: current step number, 2: total number of steps. */
 				'stepOf'      => __( 'Step %1$s of %2$s', 'signature-forms' ),
 				'remove'      => __( 'Remove', 'signature-forms' ),
@@ -240,9 +240,15 @@ class ESF_Render {
 			}
 			$steps[ count( $steps ) - 1 ]['fields'][] = $f;
 		}
-		$total    = count( $steps );
-		$uid      = 'esf-' . $form_id . '-' . wp_rand( 100, 999 );
-		$redirect = ESF_Forms::redirect_target( $settings );
+		$total        = count( $steps );
+		$uid          = 'esf-' . $form_id . '-' . wp_rand( 100, 999 );
+		$has_required = (bool) array_filter(
+			$fields,
+			function ( $f ) {
+				return ! empty( $f['required'] );
+			}
+		);
+		$redirect     = ESF_Forms::redirect_target( $settings );
 		// Set after a no-JavaScript submit when the form has no redirect target.
 		$done = $form_id > 0 && absint( esf_request( 'esf_done' ) ) === $form_id;
 
@@ -274,6 +280,10 @@ class ESF_Render {
 							</ol>
 						<?php endif; ?>
 					</div>
+				<?php endif; ?>
+
+				<?php if ( $has_required ) : ?>
+					<p class="esf-required-note"><span class="esf-req" aria-hidden="true">*</span> <?php esc_html_e( 'Required fields are marked with an asterisk.', 'signature-forms' ); ?></p>
 				<?php endif; ?>
 
 				<?php foreach ( $steps as $i => $s ) : ?>

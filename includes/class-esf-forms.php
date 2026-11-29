@@ -164,8 +164,8 @@ class ESF_Forms {
 		return array(
 			// Steps & buttons.
 			'submit_text'          => __( 'Submit', 'signature-forms' ),
-			'next_text'            => __( 'Next', 'signature-forms' ),
-			'prev_text'            => __( 'Previous', 'signature-forms' ),
+			'next_text'            => __( 'Continue', 'signature-forms' ),
+			'prev_text'            => __( 'Back', 'signature-forms' ),
 			'first_step_label'     => __( 'Details', 'signature-forms' ),
 			'progress'             => 'steps', // steps | bar | none.
 			// After submission.

@@ -7,13 +7,37 @@
 	function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 	function fmt(s, v) { return String(s || '').replace(/%(\d\$)?[sd]/, v); }
 
+	/** Shows or clears a field's error and links it to the inputs for screen readers. */
 	function setError(field, msg) {
 		var el = field.querySelector('.esf-error');
 		field.classList.toggle('has-error', !!msg);
-		if (el) { el.textContent = msg || ''; el.hidden = !msg; }
+		if (el) {
+			el.id = el.id || (field.closest('.esf-wrap').id + '-err-' + field.getAttribute('data-field'));
+			el.textContent = msg || '';
+			el.hidden = !msg;
+		}
 		$$('input,select,textarea', field).forEach(function (i) {
-			if (i.type !== 'hidden') i.setAttribute('aria-invalid', msg ? 'true' : 'false');
+			if (i.type === 'hidden') return;
+			i.setAttribute('aria-invalid', msg ? 'true' : 'false');
+			if (el && msg) i.setAttribute('aria-describedby', el.id); else i.removeAttribute('aria-describedby');
 		});
+	}
+
+	/** Plain-text label of a field, without the required asterisk. */
+	function labelOf(field) {
+		var all = field.querySelectorAll('.esf-label, .esf-consent-title');
+		var l = null;
+		for (var i = 0; i < all.length; i++) {
+			if (!all[i].closest('.esf-name-prefix')) { l = all[i]; break; }
+		}
+		return l ? l.textContent.replace(/\*/g, '').replace(/\s+/g, ' ').trim() : '';
+	}
+
+	/** Moves the visitor to a field and focuses its first input. */
+	function focusField(f) {
+		f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		var inp = f.querySelector('input:not([type=hidden]):not([type=file]),select,textarea,button');
+		if (inp) setTimeout(function () { inp.focus({ preventScroll: true }); }, 300);
 	}
 
 	/* ---------- Values & conditional logic ---------- */
@@ -101,17 +125,14 @@
 		return !msg;
 	}
 
+	/** Checks every field on a step. Returns the list of fields that need attention. */
 	function validateStep(step) {
-		var ok = true, first = null;
+		var bad = [];
 		$$('.esf-field[data-field], .esf-field--captcha', step).forEach(function (f) {
-			if (!validateField(f)) { ok = false; if (!first) first = f; }
+			if (!validateField(f)) bad.push(f);
 		});
-		if (first) {
-			first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-			var inp = first.querySelector('input:not([type=hidden]):not([type=file]),select,textarea');
-			if (inp) setTimeout(function () { inp.focus({ preventScroll: true }); }, 300);
-		}
-		return ok;
+		if (bad.length) focusField(bad[0]);
+		return bad;
 	}
 
 	/* ---------- Signature: draw / type / upload ---------- */
@@ -320,10 +341,37 @@
 			$$('.esf-sig', steps[cur]).forEach(function (b) { b._pad && b._pad.resize(); });
 		}
 		if (total > 1) show(0);
-		btnNext.addEventListener('click', function () { if (validateStep(steps[cur])) show(cur + 1); });
+		btnNext.addEventListener('click', function () {
+			var bad = validateStep(steps[cur]);
+			if (!bad.length) { show(cur + 1); return; }
+			showMsg(T.fixErrors, 'error', bad);
+		});
 		btnPrev.addEventListener('click', function () { show(cur - 1); });
 
-		function showMsg(text, type) { msgBox.textContent = text; msgBox.className = 'esf-message esf-message--' + type; msgBox.hidden = false; }
+		/** Shows a message; with fields, also lists them as links that jump to each one. */
+		function showMsg(text, type, fields) {
+			msgBox.textContent = '';
+			var title = document.createElement('p');
+			title.className = 'esf-message-title';
+			title.textContent = text;
+			msgBox.appendChild(title);
+			if (fields && fields.length) {
+				var list = document.createElement('ul');
+				list.className = 'esf-message-list';
+				fields.forEach(function (f) {
+					var li = document.createElement('li');
+					var a = document.createElement('a');
+					a.href = '#' + f.id;
+					a.textContent = labelOf(f) || (T.required || 'Required');
+					a.addEventListener('click', function (e) { e.preventDefault(); focusField(f); });
+					li.appendChild(a);
+					list.appendChild(li);
+				});
+				msgBox.appendChild(list);
+			}
+			msgBox.className = 'esf-message esf-message--' + type;
+			msgBox.hidden = false;
+		}
 
 		function v3token() {
 			var key = form.getAttribute('data-recaptcha-v3');
@@ -366,7 +414,8 @@
 			e.preventDefault();
 			if (form.classList.contains('is-sending')) return;
 			applyConditions(form);
-			if (!validateStep(steps[cur])) { showMsg(T.fixErrors, 'error'); return; }
+			var bad = validateStep(steps[cur]);
+			if (bad.length) { showMsg(T.fixErrors, 'error', bad); return; }
 			form.classList.add('is-sending');
 			btnSubmit.disabled = btnPrev.disabled = true;
 			var label = btnSubmit.querySelector('.esf-btn-text'), orig = label.textContent;
@@ -408,7 +457,10 @@
 					if (firstStep !== null && firstStep !== cur) show(firstStep);
 				}
 				resetCaptcha();
-				showMsg(d2.message || T.error, 'error');
+				var bad2 = Object.keys(d2.errors || {}).map(function (fid) {
+					return form.querySelector('.esf-field[data-field="' + fid + '"]');
+				}).filter(Boolean);
+				showMsg(d2.message || T.error, 'error', bad2);
 			}).catch(function () {
 				showMsg(T.error, 'error');
 			}).then(function () {
