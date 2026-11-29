@@ -7,6 +7,9 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
+wp_unschedule_hook( 'esf_retry_mail' );
+delete_option( 'esf_mail_alert' );
+
 // Data is kept by default so entries and signatures are never lost by accident.
 // Define ESF_REMOVE_ALL_DATA as true in wp-config.php to wipe everything on delete.
 if ( ! defined( 'ESF_REMOVE_ALL_DATA' ) || ! ESF_REMOVE_ALL_DATA ) {

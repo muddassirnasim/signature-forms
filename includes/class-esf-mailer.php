@@ -45,6 +45,7 @@ class ESF_Mailer {
 	public static function init() {
 		add_action( 'phpmailer_init', array( __CLASS__, 'phpmailer_init' ), 20 );
 		add_action( 'wp_mail_failed', array( __CLASS__, 'capture_error' ) );
+		add_action( 'esf_retry_mail', array( __CLASS__, 'retry' ), 10, 3 );
 	}
 
 	/**
@@ -142,15 +143,29 @@ class ESF_Mailer {
 	/**
 	 * Sends every enabled notification for the form. Returns a short status for the entry log.
 	 *
-	 * @param mixed $form_id The $form_id value.
-	 * @param mixed $entry_id The $entry_id value.
-	 * @param mixed $data The $data value.
-	 * @param mixed $settings The $settings value.
+	 * If no email reaches the team (notification off, conditions not met or sending failed),
+	 * a backup copy goes to the backup recipients from Settings. Failed emails are retried
+	 * automatically later.
+	 *
+	 * @param int        $form_id  Form ID.
+	 * @param int        $entry_id Entry ID (0 when entries are not stored).
+	 * @param array      $data     Submitted data.
+	 * @param array      $settings Form settings.
+	 * @param array|null $only     Notification keys to send (retries); null sends all.
+	 * @param int        $attempt  Retry number; 0 for the first send.
+	 * @return string
 	 */
-	public static function send_notifications( $form_id, $entry_id, $data, $settings ) {
-		$status = array();
-		$get    = self::getter( $data );
+	public static function send_notifications( $form_id, $entry_id, $data, $settings, $only = null, $attempt = 0 ) {
+		$status     = array();
+		$failed     = array();
+		$team_sent  = false;
+		$submitters = self::submitter_emails( $data );
+		$get        = self::getter( $data );
 		foreach ( ESF_Forms::get_notifications( $form_id ) as $n ) {
+			$key = self::notification_key( $n );
+			if ( null !== $only && ! in_array( $key, $only, true ) ) {
+				continue;
+			}
 			if ( empty( $n['enabled'] ) ) {
 				continue;
 			}
@@ -167,10 +182,162 @@ class ESF_Mailer {
 				$status[] = $n['name'] . ':no recipient';
 				continue;
 			}
-			$ok       = self::send_notification( $n, $to, $form_id, $entry_id, $data, $settings );
+			try {
+				$ok = self::send_notification( $n, $to, $form_id, $entry_id, $data, $settings );
+			} catch ( \Throwable $e ) {
+				$ok               = false;
+				self::$last_error = $e->getMessage();
+				self::$sending    = false;
+			}
+			if ( $ok && array_diff( array_map( 'strtolower', $to ), $submitters ) ) {
+				$team_sent = true;
+			}
+			if ( ! $ok ) {
+				$failed[] = $key;
+			}
 			$status[] = $n['name'] . ':' . ( $ok ? 'sent(' . count( $to ) . ')' : 'failed (' . self::$last_error . ')' );
 		}
+
+		// Safety net: the team always hears about a new submission.
+		$want_backup = null === $only ? ! $team_sent : in_array( '__backup', $only, true );
+		if ( $want_backup ) {
+			$backup = self::backup_recipients();
+			if ( $backup ) {
+				try {
+					$ok = self::send_backup( $backup, $form_id, $entry_id, $data, $settings );
+				} catch ( \Throwable $e ) {
+					$ok               = false;
+					self::$last_error = $e->getMessage();
+					self::$sending    = false;
+				}
+				if ( ! $ok ) {
+					$failed[] = '__backup';
+				}
+				$status[] = __( 'Backup to team', 'signature-forms' ) . ':' . ( $ok ? 'sent(' . count( $backup ) . ')' : 'failed (' . self::$last_error . ')' );
+			}
+		}
+
+		self::track_failures( (int) $entry_id, $failed, (int) $attempt );
 		return implode( '; ', $status );
+	}
+
+	/**
+	 * Stable key for a notification (used by retries).
+	 *
+	 * @param array $n Notification.
+	 * @return string
+	 */
+	public static function notification_key( $n ) {
+		return ! empty( $n['id'] ) ? (string) $n['id'] : sanitize_key( isset( $n['name'] ) ? $n['name'] : '' );
+	}
+
+	/**
+	 * Lower-case email addresses the visitor typed into the form.
+	 *
+	 * @param array $data Submitted data.
+	 * @return string[]
+	 */
+	private static function submitter_emails( $data ) {
+		$out = array();
+		foreach ( (array) $data as $d ) {
+			if ( isset( $d['type'], $d['value'] ) && 'email' === $d['type'] && is_email( $d['value'] ) ) {
+				$out[] = strtolower( $d['value'] );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Backup recipients from Settings. Empty when the backup is turned off.
+	 *
+	 * @return string[]
+	 */
+	public static function backup_recipients() {
+		if ( 'off' === esf_option( 'backup_mode', 'on' ) ) {
+			return array();
+		}
+		$list = str_replace( '{admin_email}', (string) get_option( 'admin_email' ), (string) esf_option( 'backup_recipients', '{admin_email}' ) );
+		return self::parse_recipients( $list );
+	}
+
+	/**
+	 * Plain "new submission" email to the backup recipients.
+	 *
+	 * @param string[] $to       Recipients.
+	 * @param int      $form_id  Form ID.
+	 * @param int      $entry_id Entry ID.
+	 * @param array    $data     Submitted data.
+	 * @param array    $settings Form settings.
+	 * @return bool
+	 */
+	private static function send_backup( $to, $form_id, $entry_id, $data, $settings ) {
+		$title   = get_the_title( (int) $form_id );
+		$subject = $entry_id
+			/* translators: 1: form name, 2: entry number. */
+			? sprintf( __( 'New submission: %1$s #%2$d', 'signature-forms' ), $title, $entry_id )
+			/* translators: %s: form name. */
+			: sprintf( __( 'New submission: %s', 'signature-forms' ), $title );
+		$body = '<p>' . esc_html__( 'A new form submission was received. Here are the details.', 'signature-forms' ) . '</p>{all_non_empty_fields}';
+		if ( $entry_id ) {
+			$body .= '<p><a href="' . esc_url( admin_url( 'admin.php?page=esf-entries&entry=' . (int) $entry_id ) ) . '">' . esc_html__( 'Open the entry in WordPress', 'signature-forms' ) . '</a></p>';
+		}
+		$headers    = array();
+		$submitters = self::submitter_emails( $data );
+		if ( $submitters ) {
+			$headers[] = 'Reply-To: ' . $submitters[0];
+		}
+		$settings['_notification'] = __( 'Backup to team', 'signature-forms' );
+		return self::send( $to, str_replace( array( '{', '}' ), '', $subject ), $body, $headers, array(), $form_id, $entry_id, $data, $settings );
+	}
+
+	/**
+	 * Schedules retries for failed emails and keeps the admin alert list up to date.
+	 *
+	 * @param int      $entry_id Entry ID.
+	 * @param string[] $failed   Keys of failed notifications.
+	 * @param int      $attempt  Retry number just made.
+	 */
+	private static function track_failures( $entry_id, $failed, $attempt ) {
+		if ( ! $entry_id ) {
+			return;
+		}
+		$alerts = get_option( 'esf_mail_alert', array() );
+		$alerts = is_array( $alerts ) ? $alerts : array();
+		if ( ! $failed ) {
+			if ( isset( $alerts[ $entry_id ] ) ) {
+				unset( $alerts[ $entry_id ] );
+				update_option( 'esf_mail_alert', $alerts, false );
+			}
+			return;
+		}
+		$delays = array( 10 * MINUTE_IN_SECONDS, HOUR_IN_SECONDS, 6 * HOUR_IN_SECONDS );
+		$final  = $attempt >= count( $delays );
+		if ( ! $final ) {
+			wp_schedule_single_event( time() + $delays[ $attempt ], 'esf_retry_mail', array( $entry_id, array_values( $failed ), $attempt + 1 ) );
+		}
+		$alerts[ $entry_id ] = array(
+			'time'  => time(),
+			'final' => $final,
+		);
+		update_option( 'esf_mail_alert', array_slice( $alerts, -50, null, true ), false );
+	}
+
+	/**
+	 * Cron: sends the emails that failed earlier for an entry.
+	 *
+	 * @param int      $entry_id Entry ID.
+	 * @param string[] $keys     Notification keys to resend.
+	 * @param int      $attempt  Retry number.
+	 */
+	public static function retry( $entry_id, $keys, $attempt ) {
+		$e = ESF_DB::get_entry( (int) $entry_id );
+		if ( ! $e || ! is_array( $e->data ) ) {
+			return;
+		}
+		$status = self::send_notifications( (int) $e->form_id, (int) $entry_id, $e->data, ESF_Forms::get_settings( (int) $e->form_id ), array_map( 'strval', (array) $keys ), (int) $attempt );
+		/* translators: %d: retry number. */
+		$line = sprintf( __( 'Retry %d', 'signature-forms' ), (int) $attempt ) . ' – ' . $status;
+		ESF_DB::update_entry( (int) $entry_id, array( 'mail_status' => substr( $line, 0, 250 ) ) );
 	}
 
 	/**
@@ -222,16 +389,21 @@ class ESF_Mailer {
 		if ( ! empty( $n['attach_pdf'] ) && ! empty( $settings['pdf_enabled'] ) && class_exists( 'ESF_PDF' ) ) {
 			$key = $form_id . ':' . $entry_id . ':' . md5( wp_json_encode( $data ) );
 			if ( ! isset( self::$pdf_cache[ $key ] ) ) {
-				self::$pdf_cache[ $key ] = ESF_PDF::create_file(
-					$form_id,
-					$entry_id,
-					$data,
-					$settings,
-					array(
-						'ip'   => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
-						'date' => wp_date( 'd-m-Y H:i' ),
-					)
-				);
+				// A PDF problem must never stop the email itself.
+				try {
+					self::$pdf_cache[ $key ] = ESF_PDF::create_file(
+						$form_id,
+						$entry_id,
+						$data,
+						$settings,
+						array(
+							'ip'   => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
+							'date' => wp_date( 'd-m-Y H:i' ),
+						)
+					);
+				} catch ( \Throwable $e ) {
+					self::$pdf_cache[ $key ] = '';
+				}
 			}
 			if ( self::$pdf_cache[ $key ] ) {
 				$attachments[] = self::$pdf_cache[ $key ];
@@ -335,12 +507,32 @@ class ESF_Mailer {
 		$default_email = self::default_from_email();
 		if ( ! $ok && is_email( $default_email ) && $default_email !== $from_email ) {
 			self::$last_error = '';
-			$base_headers[]   = 'From: ' . $name_part . ' <' . $default_email . '>';
+			$sender_headers   = $base_headers;
+			$sender_headers[] = 'From: ' . $name_part . ' <' . $default_email . '>';
 			self::$sending    = true;
-			$ok               = wp_mail( $to, $subject, $html, $base_headers, $attachments );
+			$ok               = wp_mail( $to, $subject, $html, $sender_headers, $attachments );
 			self::$sending    = false;
 			if ( $ok ) {
 				$from_email = $default_email;
+			}
+		}
+
+		// Last resort: large or blocked attachments are a common reason for refusal. Send the email without them.
+		if ( ! $ok && $attachments ) {
+			$note             = '<p><em>' . esc_html__( 'The attachments could not be sent with this email. Open the entry in WordPress to see them.', 'signature-forms' ) . '</em></p>';
+			$plain            = self::wrap( self::replace_tags( $body, $form_id, $entry_id, $data, true ) . $note, $settings, $subject );
+			$send_from        = is_email( $default_email ) ? $default_email : $from_email;
+			$retry_headers    = $base_headers;
+			$retry_headers[]  = 'From: ' . $name_part . ' <' . $send_from . '>';
+			$first_error      = self::$last_error;
+			self::$last_error = '';
+			self::$sending    = true;
+			$ok               = wp_mail( $to, $subject, $plain, $retry_headers, array() );
+			self::$sending    = false;
+			if ( $ok ) {
+				$from_email = $send_from;
+			} elseif ( '' === self::$last_error ) {
+				self::$last_error = $first_error;
 			}
 		}
 

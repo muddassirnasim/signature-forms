@@ -4,7 +4,7 @@ Tags: signature form, e-signature, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.7
+Stable tag: 1.4.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,10 @@ No data is sent to these services unless you enable them.
 
 No. Emails use your website's mail server by default. If emails do not arrive, turn on SMTP under Settings, or use an SMTP plugin. The Email Delivery screen shows the exact error for any email that fails.
 
+= What if an email is not delivered? =
+
+Every submission is saved in Entries first, so no answers are lost. If no email reaches your team, a backup copy goes to the backup recipients under Settings (the site admin by default). Failed emails are retried automatically, and an admin alert appears if one still cannot be delivered.
+
 = Why does the sender address matter? =
 
 Mail sent from a free address such as Gmail is often rejected when your website sends it. By default, emails come from noreply@ your website domain. You can change this under Settings.
@@ -111,6 +115,13 @@ In your uploads folder, under esign-forms. The folders are protected from direct
 Yes, it stores the answers that visitors submit, in the database, until you delete them. Use the Entries screen to delete them. The plugin does not add any tracking.
 
 == Changelog ==
+= 1.4.8 =
+* Never miss a submission: if no email reaches your team (notification off, conditions not met or sending failed), a backup copy with all the answers goes to the backup recipients (the site admin by default).
+* Failed emails are retried automatically after 10 minutes, 1 hour and 6 hours.
+* If the mail server refuses attachments, the email is sent without them with a link to the entry.
+* A problem creating the PDF no longer stops the email.
+* An admin alert appears when an email still cannot be delivered after all retries.
+* Entries show Sent, Retrying, Failed or Not sent for each submission.
 = 1.4.7 =
 * Email Delivery now checks your domain's SPF, DKIM and DMARC records and shows step-by-step fixes for anything missing, so form emails reach the inbox instead of Spam.
 * Clearer wording: "Sent" means the mail server accepted the email.

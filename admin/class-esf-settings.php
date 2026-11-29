@@ -29,7 +29,7 @@ class ESF_Settings {
 		}
 		$in   = isset( $_POST['esf'] ) ? wp_unslash( (array) $_POST['esf'] ) : array(); // phpcs:ignore
 		$old  = get_option( 'esf_settings', array() );
-		$keys = array( 'from_name', 'from_email', 'email_logo', 'email_footer', 'smtp_enabled', 'smtp_all_mail', 'smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_pass', 'recaptcha_v2_site', 'recaptcha_v2_secret', 'recaptcha_v3_site', 'recaptcha_v3_secret', 'recaptcha_v3_score', 'hcaptcha_site', 'hcaptcha_secret', 'turnstile_site', 'turnstile_secret' );
+		$keys = array( 'from_name', 'from_email', 'backup_mode', 'backup_recipients', 'email_logo', 'email_footer', 'smtp_enabled', 'smtp_all_mail', 'smtp_host', 'smtp_port', 'smtp_secure', 'smtp_user', 'smtp_pass', 'recaptcha_v2_site', 'recaptcha_v2_secret', 'recaptcha_v3_site', 'recaptcha_v3_secret', 'recaptcha_v3_score', 'hcaptcha_site', 'hcaptcha_secret', 'turnstile_site', 'turnstile_secret' );
 		$out  = array();
 		foreach ( $keys as $k ) {
 			$v = isset( $in[ $k ] ) ? $in[ $k ] : '';
@@ -37,6 +37,18 @@ class ESF_Settings {
 				case 'from_email':
 					// Empty means "use the no-reply address on this site's domain".
 					$out[ $k ] = is_email( sanitize_email( $v ) ) ? sanitize_email( $v ) : ESF_Mailer::default_from_email();
+					break;
+				case 'backup_mode':
+					$out[ $k ] = 'off' === $v ? 'off' : 'on';
+					break;
+				case 'backup_recipients':
+					$list = array();
+					foreach ( preg_split( '/[,;\s]+/', (string) $v ) as $item ) {
+						if ( '{admin_email}' === $item || is_email( sanitize_email( $item ) ) ) {
+							$list[] = '{admin_email}' === $item ? $item : sanitize_email( $item );
+						}
+					}
+					$out[ $k ] = $list ? implode( ', ', array_unique( $list ) ) : '{admin_email}';
 					break;
 				case 'email_logo':
 					$out[ $k ] = esc_url_raw( $v );
@@ -108,6 +120,8 @@ class ESF_Settings {
 			array(
 				'from_name'           => get_bloginfo( 'name' ),
 				'from_email'          => '',
+				'backup_mode'         => 'on',
+				'backup_recipients'   => '{admin_email}',
 				'email_logo'          => '',
 				'email_footer'        => '',
 				'smtp_enabled'        => '',
@@ -158,6 +172,9 @@ class ESF_Settings {
 		$r( __( 'Sender address', 'signature-forms' ), '<input class="regular-text" type="email" name="esf[from_email]" value="' . esc_attr( '' !== $o['from_email'] ? $o['from_email'] : ESF_Mailer::default_from_email() ) . '">', __( 'All emails are sent from this no-reply address by default. Replies go to the person who filled in the form. Use an address on your own website domain.', 'signature-forms' ) . ( ESF_Mailer::from_matches_site() ? '' : ' ' . __( 'Warning: this address is not on your website domain, so many mail servers will refuse it. Emails will then be sent from the no-reply address automatically.', 'signature-forms' ) ) );
 		$r( __( 'Email logo', 'signature-forms' ), '<input class="regular-text" type="url" name="esf[email_logo]" value="' . esc_attr( $o['email_logo'] ) . '" placeholder="' . esc_attr( ESF_Mailer::site_logo_url() ) . '"><p class="esf-logo-preview">' . ( ESF_Mailer::site_logo_url() ? '<img src="' . esc_url( ESF_Mailer::site_logo_url() ) . '" alt="">' : '' ) . '</p>', __( 'Leave empty to use your site logo (Appearance → Customize → Site Identity). Paste a URL to use a different logo in emails.', 'signature-forms' ) );
 		$r( __( 'Email footer', 'signature-forms' ), '<textarea class="large-text" rows="2" name="esf[email_footer]">' . esc_textarea( $o['email_footer'] ) . '</textarea>' );
+		echo '</div><div class="esf-card"><h2>' . esc_html__( 'Never miss a submission', 'signature-forms' ) . '</h2><p class="esf-intro">' . esc_html__( 'If no email reaches your team for a submission (a notification is turned off, its conditions do not match, or sending fails), a backup copy with all the answers is sent here. Emails that fail are retried automatically after 10 minutes, 1 hour and 6 hours.', 'signature-forms' ) . '</p>';
+		$r( __( 'Backup email', 'signature-forms' ), '<select name="esf[backup_mode]"><option value="on"' . selected( 'on', $o['backup_mode'], false ) . '>' . esc_html__( 'On (recommended)', 'signature-forms' ) . '</option><option value="off"' . selected( 'off', $o['backup_mode'], false ) . '>' . esc_html__( 'Off', 'signature-forms' ) . '</option></select>' );
+		$r( __( 'Backup recipients', 'signature-forms' ), '<input class="regular-text" name="esf[backup_recipients]" value="' . esc_attr( $o['backup_recipients'] ) . '">', __( 'Separate several addresses with commas. {admin_email} is the site admin address from Settings → General.', 'signature-forms' ) );
 		echo '</div><div class="esf-card"><h2>' . esc_html__( 'SMTP (optional)', 'signature-forms' ) . '</h2><p class="esf-intro">' . esc_html__( 'Leave off if you already use an SMTP plugin (WP Mail SMTP, FluentSMTP, etc.). Turn on to send form emails through your mail server, e.g. Google Workspace, Microsoft 365, Brevo or your host.', 'signature-forms' ) . '</p>';
 		$r( __( 'Use SMTP', 'signature-forms' ), '<label class="esf-toggle"><input type="checkbox" name="esf[smtp_enabled]" value="1"' . checked( '1', $o['smtp_enabled'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Send form emails via SMTP', 'signature-forms' ) . '</label><br><label class="esf-toggle"><input type="checkbox" name="esf[smtp_all_mail]" value="1"' . checked( '1', $o['smtp_all_mail'], false ) . '><span class="esf-toggle-ui"></span>' . esc_html__( 'Also use it for all other WordPress emails', 'signature-forms' ) . '</label>' );
 		$r( __( 'Host', 'signature-forms' ), '<input class="regular-text" name="esf[smtp_host]" value="' . esc_attr( $o['smtp_host'] ) . '" placeholder="smtp.gmail.com">' );

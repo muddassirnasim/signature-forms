@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Signature Forms
  * Description:       Multi-step form builder with e-signature (draw, type or upload), email notifications, PDF copies, file uploads and captcha.
- * Version:           1.4.7
+ * Version:           1.4.8
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Nasim Miah
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ESF_VERSION', '1.4.7' );
+define( 'ESF_VERSION', '1.4.8' );
 define( 'ESF_FILE', __FILE__ );
 define( 'ESF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ESF_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,12 @@ if ( is_admin() ) {
 }
 
 register_activation_hook( __FILE__, array( 'ESF_DB', 'activate' ) );
+register_deactivation_hook(
+	__FILE__,
+	function () {
+		wp_unschedule_hook( 'esf_retry_mail' );
+	}
+);
 
 // Once per site: give existing forms the visitor confirmation (after the form type is registered).
 add_action( 'init', array( 'ESF_Templates', 'add_confirmations_to_existing' ), 20 );

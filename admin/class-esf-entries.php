@@ -81,6 +81,7 @@ class ESF_Entries {
 		wp_nonce_field( 'esf_entries_bulk' );
 		echo '<input type="hidden" name="action" value="esf_entries_bulk"><input type="hidden" name="form_id" value="' . (int) $form_id . '">';
 		echo '<div class="esf-card esf-table-card"><table class="widefat esf-table esf-entries-table"><thead><tr><td class="check-column"><input type="checkbox" onclick="document.querySelectorAll(\'.esf-cb\').forEach(c=>c.checked=this.checked)"></td><th>#</th><th>' . esc_html__( 'Summary', 'signature-forms' ) . '</th><th>' . esc_html__( 'Form', 'signature-forms' ) . '</th><th>' . esc_html__( 'Submitted', 'signature-forms' ) . '</th><th>' . esc_html__( 'Email', 'signature-forms' ) . '</th><th></th></tr></thead><tbody>';
+		$alerts = (array) get_option( 'esf_mail_alert', array() );
 		foreach ( $res['rows'] as $r ) {
 			$summary = array();
 			foreach ( (array) $r->data as $d ) {
@@ -93,7 +94,15 @@ class ESF_Entries {
 				}
 			}
 			$view = admin_url( 'admin.php?page=esf-entries&entry=' . $r->id );
-			$mail = false !== strpos( $r->mail_status, 'failed' ) ? '<span class="esf-pill esf-pill--bad">' . esc_html__( 'Failed', 'signature-forms' ) . '</span>' : ( $r->mail_status ? '<span class="esf-pill esf-pill--ok">' . esc_html__( 'Sent', 'signature-forms' ) . '</span>' : '<span class="esf-pill">—</span>' );
+			$tip  = ' title="' . esc_attr( $r->mail_status ) . '"';
+			if ( false !== strpos( $r->mail_status, 'failed' ) ) {
+				$label = isset( $alerts[ (int) $r->id ] ) && empty( $alerts[ (int) $r->id ]['final'] ) ? __( 'Retrying', 'signature-forms' ) : __( 'Failed', 'signature-forms' );
+				$mail  = '<span class="esf-pill esf-pill--bad"' . $tip . '>' . esc_html( $label ) . '</span>';
+			} elseif ( false !== strpos( $r->mail_status, 'sent(' ) ) {
+				$mail = '<span class="esf-pill esf-pill--ok"' . $tip . '>' . esc_html__( 'Sent', 'signature-forms' ) . '</span>';
+			} else {
+				$mail = '<span class="esf-pill"' . $tip . '>' . esc_html( $r->mail_status ? __( 'Not sent', 'signature-forms' ) : '—' ) . '</span>';
+			}
 			echo '<tr class="' . ( 'unread' === $r->status ? 'is-unread' : '' ) . '"><th class="check-column"><input class="esf-cb" type="checkbox" name="ids[]" value="' . (int) $r->id . '"></th>';
 			echo '<td>' . (int) $r->id . '</td>';
 			echo '<td><a class="esf-form-title" href="' . esc_url( $view ) . '">' . esc_html( wp_trim_words( implode( ' · ', $summary ), 18 ) ) . '</a>' . ( 'unread' === $r->status ? ' <span class="esf-pill esf-pill--new">' . esc_html__( 'new', 'signature-forms' ) . '</span>' : '' ) . '</td>';

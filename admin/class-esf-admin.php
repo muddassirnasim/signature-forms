@@ -18,6 +18,7 @@ class ESF_Admin {
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'mail_alert' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_esf_new_form', array( __CLASS__, 'new_form' ) );
 		add_action( 'admin_post_esf_duplicate_form', array( __CLASS__, 'duplicate_form' ) );
@@ -289,5 +290,30 @@ class ESF_Admin {
 		if ( isset( $msgs[ $k ] ) ) {
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $msgs[ $k ] ) . '</p></div>';
 		}
+	}
+
+	/**
+	 * Warns admins on every screen when submission emails could not be delivered after all retries.
+	 */
+	public static function mail_alert() {
+		if ( ! current_user_can( self::CAP ) ) {
+			return;
+		}
+		$alerts = get_option( 'esf_mail_alert', array() );
+		$final  = is_array( $alerts ) ? array_filter(
+			$alerts,
+			function ( $a ) {
+				return ! empty( $a['final'] );
+			}
+		) : array();
+		if ( ! $final ) {
+			return;
+		}
+		$count = count( $final );
+		echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'Signature Forms:', 'signature-forms' ) . '</strong> ';
+		/* translators: %d: number of submissions. */
+		echo esc_html( sprintf( _n( 'The email for %d form submission could not be delivered, even after retrying.', 'The emails for %d form submissions could not be delivered, even after retrying.', $count, 'signature-forms' ), $count ) );
+		echo ' ' . esc_html__( 'The answers are safe in Entries. Open an entry and click Resend, or check Email Delivery for the reason.', 'signature-forms' );
+		echo ' <a href="' . esc_url( admin_url( 'admin.php?page=esf-entries' ) ) . '">' . esc_html__( 'View entries', 'signature-forms' ) . '</a> · <a href="' . esc_url( admin_url( 'admin.php?page=esf-mail&status=failed' ) ) . '">' . esc_html__( 'Email Delivery', 'signature-forms' ) . '</a></p></div>';
 	}
 }
