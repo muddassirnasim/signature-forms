@@ -21,6 +21,7 @@ class ESF_Submit {
 		add_action( 'wp_ajax_esf_submit', array( __CLASS__, 'handle' ) );
 		add_action( 'wp_ajax_nopriv_esf_submit', array( __CLASS__, 'handle' ) );
 		add_action( 'wp_ajax_esf_nonce', array( __CLASS__, 'nonce' ) );
+		add_action( 'esf_run_job', array( __CLASS__, 'run_job' ) );
 		// Plain (no-JavaScript) form posts go through admin-post.php.
 		add_action( 'admin_post_esf_submit', array( __CLASS__, 'handle' ) );
 		add_action( 'admin_post_nopriv_esf_submit', array( __CLASS__, 'handle' ) );
@@ -176,15 +177,98 @@ class ESF_Submit {
 	 */
 	public static function reply_success( $data ) {
 		if ( ! self::is_plain() ) {
-			wp_send_json_success( $data );
+			$body = wp_json_encode(
+				array(
+					'success' => true,
+					'data'    => $data,
+				)
+			);
+			nocache_headers();
+			header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
+			header( 'Content-Length: ' . strlen( $body ) );
+			echo $body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON.
+			self::end_response();
 		}
 		if ( ! empty( $data['redirect'] ) ) {
+			header( 'Content-Length: 0' );
 			wp_redirect( esc_url_raw( $data['redirect'] ) ); // phpcs:ignore WordPress.Security.SafeRedirect -- admin-set URL.
-			exit;
+			self::end_response();
 		}
 		$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 		$url  = add_query_arg( 'esf_done', self::$form_id, remove_query_arg( 'esf_done', $back ) );
+		header( 'Content-Length: 0' );
 		wp_safe_redirect( $url );
+		self::end_response();
+	}
+
+	/**
+	 * Queues the emails and webhook to run after the visitor's reply.
+	 * A WP-Cron event one minute later is the backup if the request ends before the job runs.
+	 *
+	 * @param int   $form_id  Form ID.
+	 * @param int   $entry_id Entry ID.
+	 * @param array $data     Submitted data.
+	 * @param array $settings Form settings.
+	 */
+	private static function deliver_later( $form_id, $entry_id, $data, $settings ) {
+		$token = wp_generate_password( 32, false, false );
+		set_transient(
+			'esf_job_' . $token,
+			array(
+				'form_id'  => (int) $form_id,
+				'entry_id' => (int) $entry_id,
+				'data'     => $data,
+				'settings' => $settings,
+			),
+			10 * MINUTE_IN_SECONDS
+		);
+		// WordPress runs the job as soon as possible, with a backup one minute later.
+		// Whichever runs first claims the job, so each submission is sent once.
+		wp_schedule_single_event( time(), 'esf_run_job', array( $token ) );
+		wp_schedule_single_event( time() + 60, 'esf_run_job', array( $token ) );
+		spawn_cron();
+	}
+
+	/**
+	 * Sends the emails and webhook for one submission. Runs once per token.
+	 *
+	 * @param string $token Job token.
+	 */
+	public static function run_job( $token ) {
+		$key = 'esf_job_' . preg_replace( '/[^A-Za-z0-9]/', '', (string) $token ); // Tokens are letters and digits; case matters.
+		$job = get_transient( $key );
+		if ( ! is_array( $job ) ) {
+			return;
+		}
+		delete_transient( $key );
+		ignore_user_abort( true );
+		try {
+			$mail = ESF_Mailer::send_notifications( $job['form_id'], $job['entry_id'], $job['data'], $job['settings'] );
+			if ( $job['entry_id'] ) {
+				ESF_DB::update_entry( $job['entry_id'], array( 'mail_status' => substr( $mail, 0, 250 ) ) );
+			}
+			if ( ! empty( $job['settings']['webhook_url'] ) ) {
+				self::webhook( $job['settings']['webhook_url'], $job['form_id'], $job['entry_id'], $job['data'] );
+			}
+			do_action( 'esf_after_submit', $job['form_id'], $job['entry_id'], $job['data'] );
+		} catch ( \Throwable $e ) {
+			ESF_Mailer::log_failure( $e->getMessage() );
+		}
+	}
+
+	/**
+	 * Sends the complete reply (headers and body, with an exact Content-Length) to the browser,
+	 * then exits. Emails run afterwards on shutdown, so the visitor never waits for them.
+	 */
+	private static function end_response() {
+		ignore_user_abort( true ); // Keep going after the browser has its reply.
+		while ( ob_get_level() > 0 ) {
+			ob_end_flush();
+		}
+		flush();
+		if ( function_exists( 'fastcgi_finish_request' ) ) {
+			fastcgi_finish_request();
+		}
 		exit;
 	}
 
@@ -500,16 +584,9 @@ class ESF_Submit {
 			);
 		}
 
-		$mail = ESF_Mailer::send_notifications( $form_id, $entry_id, $data, $settings );
-		if ( $entry_id ) {
-			ESF_DB::update_entry( $entry_id, array( 'mail_status' => substr( $mail, 0, 250 ) ) );
-		}
-
-		if ( ! empty( $settings['webhook_url'] ) ) {
-			self::webhook( $settings['webhook_url'], $form_id, $entry_id, $data );
-		}
-
-		do_action( 'esf_after_submit', $form_id, $entry_id, $data );
+		// The visitor gets their reply straight away; emails and the webhook run in the background,
+		// so a slow mail server can never leave the form stuck on "Sending…".
+		self::deliver_later( $form_id, $entry_id, $data, $settings );
 
 		self::reply_success(
 			array(

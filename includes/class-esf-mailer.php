@@ -69,6 +69,7 @@ class ESF_Mailer {
 	public static function phpmailer_init( $phpmailer ) {
 		if ( esf_option( 'smtp_enabled' ) && ( self::$sending || esf_option( 'smtp_all_mail' ) ) ) {
 			$phpmailer->isSMTP();
+			$phpmailer->Timeout     = 20; // Do not wait long on an unresponsive mail server.
 			$phpmailer->Host        = esf_option( 'smtp_host' );
 			$phpmailer->Port        = (int) esf_option( 'smtp_port', 587 );
 			$secure                 = esf_option( 'smtp_secure', 'tls' );
@@ -411,6 +412,17 @@ class ESF_Mailer {
 		}
 		$settings['_notification'] = $n['name'];
 		return self::send( $to, $n['subject'], $n['body'], $headers, $attachments, $form_id, $entry_id, $data, $settings, $from );
+	}
+
+	/**
+	 * Records an unexpected error from background mail work.
+	 *
+	 * @param string $message Error text.
+	 */
+	public static function log_failure( $message ) {
+		self::$last_error = (string) $message;
+		self::$sending    = false;
+		do_action( 'esf_mail_exception', $message );
 	}
 
 	/**
