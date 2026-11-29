@@ -280,6 +280,7 @@ class ESF_Entries {
 			$lines[] = self::csv_line( $line );
 		}
 		nocache_headers();
+		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename="esign-entries-' . gmdate( 'Y-m-d' ) . '.csv"' );
 		// UTF-8 byte-order mark so Excel reads non-English names correctly. Plain CSV download, not HTML.
@@ -308,6 +309,7 @@ class ESF_Entries {
 			)
 		);
 		nocache_headers();
+		header( 'X-Content-Type-Options: nosniff' );
 		header( 'Content-Type: application/pdf' );
 		header( 'Content-Disposition: ' . ( '1' === esf_request( 'download' ) ? 'attachment' : 'inline' ) . '; filename="' . sanitize_file_name( get_the_title( $e->form_id ) . '-entry-' . $id ) . '.pdf"' );
 		header( 'Content-Length: ' . strlen( $bin ) );

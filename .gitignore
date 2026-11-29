@@ -1,3 +1,18 @@
+# Build output and packages
 build/
 *.zip
+
+# Local tooling and OS files
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Never commit credentials, dumps or logs
+.env
+*.env
+*.log
+*.sql
+*.pem
+*.key
+auth.json

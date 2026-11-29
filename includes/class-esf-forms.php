@@ -463,7 +463,7 @@ class ESF_Forms {
 			if ( in_array( $k, array( 'success_message', 'closed_message' ), true ) ) {
 				$out[ $k ] = wp_kses_post( $v );
 			} elseif ( in_array( $k, array( 'redirect_url', 'webhook_url' ), true ) ) {
-				$out[ $k ] = esc_url_raw( $v );
+				$out[ $k ] = esc_url_raw( $v, array( 'http', 'https' ) );
 			} elseif ( 'accent_color' === $k ) {
 				$out[ $k ] = sanitize_hex_color( $v ) ? sanitize_hex_color( $v ) : $def;
 			} elseif ( 'custom_css' === $k ) {

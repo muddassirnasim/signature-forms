@@ -250,8 +250,9 @@ class ESF_DB {
 				}
 				if ( 'upload' === $item['type'] && ! empty( $item['files'] ) ) {
 					foreach ( (array) $item['files'] as $rel ) {
-						$path = $base . ltrim( str_replace( '..', '', $rel ), '/' );
-						if ( 0 === strpos( $rel, 'esign-forms/files/' ) && file_exists( $path ) ) {
+						$path = realpath( $base . ltrim( str_replace( '..', '', $rel ), '/' ) );
+						$root = realpath( $base . 'esign-forms/files' );
+						if ( $path && $root && 0 === strpos( $path, trailingslashit( $root ) ) && 0 === strpos( $rel, 'esign-forms/files/' ) ) {
 							wp_delete_file( $path );
 						}
 					}

@@ -315,6 +315,7 @@ class ESF_Mailer {
 		$attachments = is_array( $attachments ) ? array_values( array_unique( $attachments ) ) : array();
 
 		$subject   = wp_strip_all_tags( html_entity_decode( self::replace_tags( $subject, $form_id, $entry_id, $data, false ), ENT_QUOTES ) );
+		$subject   = trim( preg_replace( '/[\r\n]+/', ' ', $subject ) );
 		$html      = self::wrap( self::replace_tags( $body, $form_id, $entry_id, $data, true ), $settings, $subject );
 		$headers[] = 'Content-Type: text/html; charset=UTF-8';
 

@@ -55,7 +55,7 @@ class ESF_Settings {
 				case 'hcaptcha_secret':
 				case 'turnstile_secret':
 					// Keep the saved secret when the field is left blank.
-					$out[ $k ] = '' === $v && isset( $old[ $k ] ) ? $old[ $k ] : trim( $v );
+					$out[ $k ] = '' === $v && isset( $old[ $k ] ) ? $old[ $k ] : esf_secret_encrypt( trim( $v ) );
 					break;
 				case 'recaptcha_v3_score':
 					$out[ $k ] = '' === $v ? '0.5' : (string) min( 1, max( 0, (float) $v ) );

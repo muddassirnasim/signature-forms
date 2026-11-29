@@ -4,7 +4,7 @@ Tags: signature form, e-signature, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,12 @@ In your uploads folder, under esign-forms. The folders are protected from direct
 Yes, it stores the answers that visitors submit, in the database, until you delete them. Use the Entries screen to delete them. The plugin does not add any tracking.
 
 == Changelog ==
+= 1.4.1 =
+* Security hardening: SMTP and captcha secrets are encrypted at rest.
+* Redirect and webhook addresses accept only http and https.
+* File deletion is limited to the plugin's uploads folder.
+* Download responses send a no-sniff header; email subjects never carry line breaks.
+* Added a security policy and index files to every plugin folder.
 
 = 1.4.0 =
 * Renamed to Signature Forms.
@@ -133,6 +139,9 @@ Yes, it stores the answers that visitors submit, in the database, until you dele
 * First release.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Security update: encrypts stored SMTP and captcha secrets. Recommended for all sites.
 
 = 1.4.0 =
 Renamed to Signature Forms. Your forms, entries and settings are kept. Adds the Email Delivery screen.

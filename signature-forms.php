@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Signature Forms
  * Description:       Multi-step form builder with e-signature (draw, type or upload), email notifications, PDF copies, file uploads and captcha.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Nasim Miah
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ESF_VERSION', '1.4.0' );
+define( 'ESF_VERSION', '1.4.1' );
 define( 'ESF_FILE', __FILE__ );
 define( 'ESF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ESF_URL', plugin_dir_url( __FILE__ ) );
@@ -64,7 +64,68 @@ add_action(
  */
 function esf_option( $key, $fallback = '' ) {
 	$opts = get_option( 'esf_settings', array() );
-	return isset( $opts[ $key ] ) && '' !== $opts[ $key ] ? $opts[ $key ] : $fallback;
+	if ( ! isset( $opts[ $key ] ) || '' === $opts[ $key ] ) {
+		return $fallback;
+	}
+	return esf_is_secret_key( $key ) ? esf_secret_decrypt( $opts[ $key ] ) : $opts[ $key ];
+}
+
+/**
+ * Settings that hold passwords or API secrets. These are stored encrypted.
+ *
+ * @param string $key Setting name.
+ * @return bool
+ */
+function esf_is_secret_key( $key ) {
+	return in_array( $key, array( 'smtp_pass', 'recaptcha_v2_secret', 'recaptcha_v3_secret', 'hcaptcha_secret', 'turnstile_secret' ), true );
+}
+
+/**
+ * Key for encrypting secrets, derived from this site's WordPress security keys.
+ *
+ * @return string 32-byte binary key.
+ */
+function esf_secret_key() {
+	$material = ( defined( 'AUTH_KEY' ) ? AUTH_KEY : '' ) . ( defined( 'SECURE_AUTH_SALT' ) ? SECURE_AUTH_SALT : '' ) . 'signature-forms';
+	return hash( 'sha256', $material, true );
+}
+
+/**
+ * Encrypts a secret with AES-256-CBC. Returns the value unchanged when OpenSSL is unavailable.
+ *
+ * @param string $plain Secret to store.
+ * @return string Encrypted value prefixed with "enc:".
+ */
+function esf_secret_encrypt( $plain ) {
+	$plain = (string) $plain;
+	if ( '' === $plain || ! function_exists( 'openssl_encrypt' ) ) {
+		return $plain;
+	}
+	$iv     = random_bytes( 16 );
+	$cipher = openssl_encrypt( $plain, 'aes-256-cbc', esf_secret_key(), OPENSSL_RAW_DATA, $iv );
+	return false === $cipher ? '' : 'enc:' . base64_encode( $iv . $cipher ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- encoding ciphertext for storage, not obfuscating code.
+}
+
+/**
+ * Decrypts a secret stored by esf_secret_encrypt(). Plain values from older versions pass through.
+ *
+ * @param string $stored Stored value.
+ * @return string
+ */
+function esf_secret_decrypt( $stored ) {
+	$stored = (string) $stored;
+	if ( 0 !== strpos( $stored, 'enc:' ) ) {
+		return $stored;
+	}
+	if ( ! function_exists( 'openssl_decrypt' ) ) {
+		return '';
+	}
+	$raw = base64_decode( substr( $stored, 4 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- decoding stored ciphertext.
+	if ( false === $raw || strlen( $raw ) < 17 ) {
+		return '';
+	}
+	$plain = openssl_decrypt( substr( $raw, 16 ), 'aes-256-cbc', esf_secret_key(), OPENSSL_RAW_DATA, substr( $raw, 0, 16 ) );
+	return false === $plain ? '' : $plain;
 }
 
 /**
