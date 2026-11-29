@@ -146,7 +146,7 @@ class ESF_Admin {
 		echo '<div class="esf-dev-body"><p class="esf-dev-kicker">' . esc_html__( 'Developed by', 'signature-forms' ) . '</p>';
 		echo '<h3 class="esf-dev-name">' . esc_html__( 'Nasim Miah', 'signature-forms' ) . '</h3>';
 		echo '<p class="esf-dev-text">' . esc_html__( 'Thank you for using Signature Forms. Questions, feature ideas and bug reports are welcome.', 'signature-forms' ) . '</p>';
-		echo '<a class="button" href="https://profiles.wordpress.org/muddassirnasim/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View WordPress.org profile', 'signature-forms' ) . '</a></div></aside>';
+		echo '<div class="esf-dev-actions"><a class="button" href="https://profiles.wordpress.org/muddassirnasim/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'View WordPress.org profile', 'signature-forms' ) . '</a></div></div></aside>';
 	}
 
 	/**
