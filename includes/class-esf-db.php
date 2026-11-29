@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
  */
 class ESF_DB {
 
-	const DB_VERSION = '1.1';
+	const DB_VERSION = '1.2';
 
 	/**
 	 * Full table name, including the site prefix.
@@ -42,7 +42,7 @@ class ESF_DB {
 				'esf_settings',
 				array(
 					'from_name'  => get_bloginfo( 'name' ),
-					'from_email' => get_option( 'admin_email' ),
+					'from_email' => '',
 				),
 				false
 			);
@@ -84,6 +84,25 @@ class ESF_DB {
 			KEY created_at (created_at)
 		) {$charset};"
 		);
+		// Email delivery log.
+		dbDelta( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- dbDelta() schema change.
+			"CREATE TABLE {$wpdb->prefix}esf_mail_log (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			form_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			entry_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			notification varchar(190) NOT NULL DEFAULT '',
+			recipients varchar(500) NOT NULL DEFAULT '',
+			subject varchar(255) NOT NULL DEFAULT '',
+			from_address varchar(190) NOT NULL DEFAULT '',
+			status varchar(10) NOT NULL DEFAULT 'sent',
+			error text NOT NULL,
+			method varchar(20) NOT NULL DEFAULT 'mail',
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY created_at (created_at),
+			KEY status (status)
+		) {$charset};"
+		);
 		update_option( 'esf_db_version', self::DB_VERSION, false );
 	}
 
@@ -92,7 +111,7 @@ class ESF_DB {
 	 */
 	public static function upload_dir() {
 		$up   = wp_upload_dir();
-		$root = trailingslashit( $up['basedir'] ) . 'esign-forms';
+		$root = trailingslashit( $up['basedir'] ) . 'e-signature-form-builder';
 		return array(
 			'root' => $root,
 			'dir'  => $root . '/signatures',
@@ -331,5 +350,83 @@ class ESF_DB {
 			'rows'  => $rows,
 			'total' => $total,
 		);
+	}
+
+	/** Name of the email log table. */
+	public static function mail_table() {
+		global $wpdb;
+		return $wpdb->prefix . 'esf_mail_log';
+	}
+
+	/**
+	 * Records one send attempt and removes entries older than 90 days.
+	 *
+	 * @param array $row Keys: form_id, entry_id, notification, recipients, subject, from_address, ok, error, method.
+	 */
+	public static function log_mail( $row ) {
+		global $wpdb;
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- custom table.
+			self::mail_table(),
+			array(
+				'form_id'      => (int) $row['form_id'],
+				'entry_id'     => (int) $row['entry_id'],
+				'notification' => substr( (string) $row['notification'], 0, 190 ),
+				'recipients'   => substr( (string) $row['recipients'], 0, 500 ),
+				'subject'      => substr( (string) $row['subject'], 0, 255 ),
+				'from_address' => substr( (string) $row['from_address'], 0, 190 ),
+				'status'       => $row['ok'] ? 'sent' : 'failed',
+				'error'        => (string) $row['error'],
+				'method'       => (string) $row['method'],
+				'created_at'   => current_time( 'mysql' ),
+			)
+		);
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- housekeeping on a custom table.
+			$wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::mail_table(), gmdate( 'Y-m-d H:i:s', time() - 90 * DAY_IN_SECONDS ) )
+		);
+	}
+
+	/**
+	 * Paged send log.
+	 *
+	 * @param string $status 'all' or 'failed'.
+	 * @param int    $page   Page number.
+	 * @param int    $per    Rows per page.
+	 * @return array{rows: array, total: int}
+	 */
+	public static function query_mail_log( $status = 'all', $page = 1, $per = 25 ) {
+		global $wpdb;
+		$table  = self::mail_table();
+		$offset = ( max( 1, (int) $page ) - 1 ) * (int) $per;
+		if ( 'failed' === $status ) {
+			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE status = %s', $table, 'failed' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live log.
+			$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE status = %s ORDER BY id DESC LIMIT %d OFFSET %d', $table, 'failed', (int) $per, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live log.
+		} else {
+			$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live log.
+			$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d', $table, (int) $per, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live log.
+		}
+		return array(
+			'rows'  => $rows,
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Counts sent and failed emails since a time.
+	 *
+	 * @param int $days Number of days to look back.
+	 * @return array{sent: int, failed: int}
+	 */
+	public static function mail_counts( $days = 7 ) {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS n FROM %i WHERE created_at >= %s GROUP BY status', self::mail_table(), $since ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live log.
+		$out   = array(
+			'sent'   => 0,
+			'failed' => 0,
+		);
+		foreach ( (array) $rows as $r ) {
+			$out[ $r->status ] = (int) $r->n;
+		}
+		return $out;
 	}
 }

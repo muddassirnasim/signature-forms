@@ -392,7 +392,7 @@ class ESF_PDF {
 			$this->text( self::M, $top - 16, self::enc( $site ), 15, true, $this->accent );
 		}
 		$this->text_right( self::W - self::M, $top - 4, self::enc( $title ), 17, true );
-		$ref = self::enc( __( 'Entry', 'esign-forms' ) . ' #' . $entry_id . '   |   ' . $when );
+		$ref = self::enc( __( 'Entry', 'e-signature-form-builder' ) . ' #' . $entry_id . '   |   ' . $when );
 		$this->text_right( self::W - self::M, $top - 20, $ref, 9, false, $this->muted );
 		$this->y = $top - 52;
 		$this->line( self::M, self::W - self::M, $this->y, $this->rule, 0.8 );
@@ -452,7 +452,7 @@ class ESF_PDF {
 		$this->y -= 16;
 		$this->ensure( 24 );
 		/* translators: 1: submission date and time, 2: IP address. */
-		$this->text( self::M, $this->y, self::enc( sprintf( __( 'Submitted on %1$s from IP %2$s', 'esign-forms' ), $when, isset( $meta['ip'] ) ? $meta['ip'] : '-' ) ), 8, false, $this->muted );
+		$this->text( self::M, $this->y, self::enc( sprintf( __( 'Submitted on %1$s from IP %2$s', 'e-signature-form-builder' ), $when, isset( $meta['ip'] ) ? $meta['ip'] : '-' ) ), 8, false, $this->muted );
 		$this->pages[] = $this->cur;
 		return $this->output();
 	}
@@ -493,7 +493,7 @@ class ESF_PDF {
 		}
 		$method = isset( $d['parts']['method'] ) ? ucfirst( $d['parts']['method'] ) : 'Draw';
 		/* translators: %s: signing method, such as Draw, Type or Upload. */
-		$this->text( $vx, $top - $box_h - 20, self::enc( sprintf( __( 'Signed electronically (%s)', 'esign-forms' ), $method ) ), 7.5, false, $this->muted );
+		$this->text( $vx, $top - $box_h - 20, self::enc( sprintf( __( 'Signed electronically (%s)', 'e-signature-form-builder' ), $method ) ), 7.5, false, $this->muted );
 		$this->y = $top - $box_h - 34;
 		$this->line( self::M, self::W - self::M, $this->y );
 	}
@@ -521,7 +521,7 @@ class ESF_PDF {
 		foreach ( $this->pages as $i => $content ) {
 			$footer              = sprintf( "%.2F %.2F %.2F RG 0.6 w %.2F %.2F m %.2F %.2F l S\n", $this->rule[0], $this->rule[1], $this->rule[2], self::M, self::M + 8, self::W - self::M, self::M + 8 );
 			$footer             .= sprintf( "BT /F1 7.5 Tf %.3F %.3F %.3F rg %.2F %.2F Td (%s) Tj ET\n", $this->muted[0], $this->muted[1], $this->muted[2], self::M, self::M - 6, self::esc( $site ) );
-			$pn                  = sprintf( /* translators: 1: page number, 2: total pages. */ __( 'Page %1$d of %2$d', 'esign-forms' ), $i + 1, $total );
+			$pn                  = sprintf( /* translators: 1: page number, 2: total pages. */ __( 'Page %1$d of %2$d', 'e-signature-form-builder' ), $i + 1, $total );
 			$footer             .= sprintf( "BT /F1 7.5 Tf %.3F %.3F %.3F rg %.2F %.2F Td (%s) Tj ET\n", $this->muted[0], $this->muted[1], $this->muted[2], self::W - self::M - $this->width( $pn, 7.5 ), self::M - 6, self::esc( $pn ) );
 			$stream              = $content . $footer;
 			$page_id             = $next++;

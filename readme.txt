@@ -1,13 +1,13 @@
-=== eSign Forms – Multi-Step Forms with E-Signature ===
+=== E-Signature Form Builder ===
 Contributors: muddassirnasim
-Tags: form, signature, e-signature, multi-step form, contact form
+Tags: e-signature, signature form, multi-step form, form builder, contact form
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 
-Multi-step forms with a touch-friendly e-signature pad, consent fields, entries, CSV export and HTML email notifications.
+Multi-step form builder with e-signature (draw, type or upload), email notifications, PDF copies, file uploads and captcha.
 
 == Description ==
 Professional multi-step forms with e-signatures, email notifications and PDF copies.
@@ -41,19 +41,25 @@ Professional multi-step forms with e-signatures, email notifications and PDF cop
 
 == Installation ==
 1. Plugins → Add New → Upload Plugin → choose esign-forms.zip → Activate.
-2. eSign Forms → All Forms → open "NEA Form" (created automatically) and copy its shortcode.
+2. E-Signature Form Builder → All Forms → open "NEA Form" (created automatically) and copy its shortcode.
 3. Paste the shortcode into a page (Shortcode block or Elementor Shortcode widget), or use the "eSign Form" block.
-4. eSign Forms → Settings: set the From email and SMTP, then send a test email.
+4. E-Signature Form Builder → Settings: set the From email and SMTP, then send a test email.
 5. In the form → Email Notifications, set your recipients (comma-separated) and → Behaviour to choose a redirect page.
 
 == Merge tags ==
 {all_fields} {all_non_empty_fields} {form_name} {entry_id} {name} {signature} {site_name} {site_url} {admin_email} {date} {user_ip} and {field_key} for any field.
 
 == Changelog ==
+= 1.3.0 =
+* New Email Delivery screen: every email attempt, sent or failed, with the exact error and a plain-language fix.
+* Health checks for the sending method, sender address and the last test email.
+* Default sender is now noreply@your-domain, so mail is far less likely to be rejected.
+* Test email shows the reason when it fails.
+* Renamed to E-Signature Form Builder for clearer search results.
 = 1.2.0 =
 * Redesigned PDF: site logo, title band, styled sections, framed signature and page-numbered footer.
 * Entry screen: View PDF opens in a new tab (print from there); Download saves the file.
-* Emails use your site logo by default; set a different one under eSign Forms → Settings.
+* Emails use your site logo by default; set a different one under E-Signature Form Builder → Settings.
 * Responsive email layout: field tables stack on phones.
 * Mobile-friendly admin: full-screen notification editor, stacked tables and larger touch targets.
 * Summary cards on the Forms screen.

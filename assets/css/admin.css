@@ -1,4 +1,4 @@
-/* eSign Forms – admin */
+/* E-Signature Form Builder – admin */
 .esf-admin { --a: #1f6f5c; --b: #e3e7eb; --m: #646e78; max-width: 1280px; }
 .esf-admin .esf-card { background: #fff; border: 1px solid var(--b); border-radius: 12px; padding: 24px 28px; margin: 0 0 20px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
 .esf-admin .esf-card h2 { margin: 0 0 16px; font-size: 16px; }
@@ -356,4 +356,34 @@ body.esf-modal-open { overflow: hidden; }
 	.esf-table:not(.esf-entries-table) td:nth-child(4) { display: none; }
 	.esf-table:not(.esf-entries-table) .esf-row-actions { white-space: normal; text-align: left; }
 	.esf-table:not(.esf-entries-table) .esf-row-actions .button { margin: 0 6px 6px 0; min-height: 40px; }
+}
+
+/* ---------- Email delivery ---------- */
+.esf-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.esf-health-item { background: #fff; border: 1px solid var(--b); border-left: 4px solid #c3cbd3; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.esf-health-item.is-ok { border-left-color: #2e9d6a; }
+.esf-health-item.is-warn { border-left-color: #e0a100; }
+.esf-health-item.is-bad { border-left-color: #c93131; }
+.esf-health-label { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--m); }
+.esf-health-value { font-size: 15px; word-break: break-word; }
+.esf-health-note { font-size: 12px; color: var(--m); }
+.esf-notice-box { background: #fff8e6; border: 1px solid #f5d88a; border-radius: 10px; padding: 14px 18px; margin: 0 0 16px; }
+.esf-notice-box p { margin: 6px 0 0; }
+.esf-notice-box.is-error { background: #fdf0f0; border-color: #f2b8b8; }
+.esf-notice-box code { white-space: pre-wrap; word-break: break-word; }
+.esf-tabs-inline { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--b); }
+.esf-tabs-inline a { padding: 10px 14px; text-decoration: none; color: var(--m); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.esf-tabs-inline a.is-active { color: var(--a); border-bottom-color: var(--a); }
+.esf-mail-table tr.is-failed td { background: #fffafa; }
+.esf-break { word-break: break-word; max-width: 280px; }
+.esf-error-text { margin-top: 6px; font-family: Menlo, Consolas, monospace; font-size: 12px; color: #8a1c1c; word-break: break-word; }
+.esf-hint { margin-top: 6px; font-size: 12.5px; color: #4a5560; background: #f3f6f8; border-radius: 6px; padding: 6px 8px; }
+.esf-pages { margin-top: 14px; }
+@media (max-width: 782px) {
+	.esf-mail-table { min-width: 0; }
+	.esf-mail-table thead { display: none; }
+	.esf-mail-table, .esf-mail-table tbody, .esf-mail-table tr, .esf-mail-table td { display: block; width: 100%; }
+	.esf-mail-table tr { border-bottom: 1px solid var(--b); padding: 10px 14px; }
+	.esf-mail-table td { border: 0; padding: 4px 0; max-width: none; }
+	.esf-mail-table td::before { content: attr(data-label); display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--m); }
 }

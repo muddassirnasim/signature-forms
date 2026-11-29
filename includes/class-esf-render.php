@@ -61,29 +61,29 @@ class ESF_Render {
 		return array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'i18n'    => array(
-				'required'    => __( 'This field is required.', 'esign-forms' ),
-				'email'       => __( 'Please enter a valid email address.', 'esign-forms' ),
-				'phone'       => __( 'Please enter a valid phone number.', 'esign-forms' ),
-				'number'      => __( 'Please enter a valid number.', 'esign-forms' ),
-				'url'         => __( 'Please enter a valid URL (starting with http:// or https://).', 'esign-forms' ),
+				'required'    => __( 'This field is required.', 'e-signature-form-builder' ),
+				'email'       => __( 'Please enter a valid email address.', 'e-signature-form-builder' ),
+				'phone'       => __( 'Please enter a valid phone number.', 'e-signature-form-builder' ),
+				'number'      => __( 'Please enter a valid number.', 'e-signature-form-builder' ),
+				'url'         => __( 'Please enter a valid URL (starting with http:// or https://).', 'e-signature-form-builder' ),
 				/* translators: %d: minimum number of characters. */
-				'minlength'   => __( 'Please enter at least %d characters.', 'esign-forms' ),
-				'signature'   => __( 'Please provide your signature.', 'esign-forms' ),
-				'consent'     => __( 'You must agree to continue.', 'esign-forms' ),
-				'fileType'    => __( 'This file type is not allowed.', 'esign-forms' ),
+				'minlength'   => __( 'Please enter at least %d characters.', 'e-signature-form-builder' ),
+				'signature'   => __( 'Please provide your signature.', 'e-signature-form-builder' ),
+				'consent'     => __( 'You must agree to continue.', 'e-signature-form-builder' ),
+				'fileType'    => __( 'This file type is not allowed.', 'e-signature-form-builder' ),
 				/* translators: %s: maximum file size in megabytes. */
-				'fileSize'    => __( 'File is too large. Maximum size is %s MB.', 'esign-forms' ),
+				'fileSize'    => __( 'File is too large. Maximum size is %s MB.', 'e-signature-form-builder' ),
 				/* translators: %d: maximum number of files. */
-				'fileCount'   => __( 'You can upload up to %d files.', 'esign-forms' ),
-				'imageOnly'   => __( 'Please choose a PNG or JPG image.', 'esign-forms' ),
-				'captcha'     => __( 'Please complete the captcha.', 'esign-forms' ),
-				'fixErrors'   => __( 'Please correct the highlighted fields.', 'esign-forms' ),
-				'sending'     => __( 'Submitting…', 'esign-forms' ),
-				'error'       => __( 'Something went wrong. Please try again.', 'esign-forms' ),
+				'fileCount'   => __( 'You can upload up to %d files.', 'e-signature-form-builder' ),
+				'imageOnly'   => __( 'Please choose a PNG or JPG image.', 'e-signature-form-builder' ),
+				'captcha'     => __( 'Please complete the captcha.', 'e-signature-form-builder' ),
+				'fixErrors'   => __( 'Please correct the highlighted fields.', 'e-signature-form-builder' ),
+				'sending'     => __( 'Submitting…', 'e-signature-form-builder' ),
+				'error'       => __( 'Something went wrong. Please try again.', 'e-signature-form-builder' ),
 				/* translators: 1: current step number, 2: total number of steps. */
-				'stepOf'      => __( 'Step %1$s of %2$s', 'esign-forms' ),
-				'remove'      => __( 'Remove', 'esign-forms' ),
-				'redirecting' => __( 'Redirecting…', 'esign-forms' ),
+				'stepOf'      => __( 'Step %1$s of %2$s', 'e-signature-form-builder' ),
+				'remove'      => __( 'Remove', 'e-signature-form-builder' ),
+				'redirecting' => __( 'Redirecting…', 'e-signature-form-builder' ),
 			),
 		);
 	}
@@ -200,7 +200,7 @@ class ESF_Render {
 		$form_id = absint( $atts['id'] );
 		$form    = get_post( $form_id );
 		if ( ! $form || ESF_Forms::CPT !== $form->post_type || ( 'publish' !== $form->post_status && ! apply_filters( 'esf_allow_unpublished', false ) ) ) {
-			return current_user_can( 'manage_options' ) ? '<p><em>' . esc_html__( 'eSign Forms: form not found or not published.', 'esign-forms' ) . '</em></p>' : '';
+			return current_user_can( 'manage_options' ) ? '<p><em>' . esc_html__( 'E-Signature Form Builder: form not found or not published.', 'e-signature-form-builder' ) . '</em></p>' : '';
 		}
 		$settings = ESF_Forms::get_settings( $form_id );
 		if ( ! wp_style_is( 'esf-front', 'registered' ) ) {
@@ -210,7 +210,7 @@ class ESF_Render {
 		$wrap_open = '<div class="esf-wrap ' . ( 'card' === $settings['style'] ? 'esf-style-card' : 'esf-style-flat' ) . '" style="--esf-accent:' . esc_attr( $settings['accent_color'] ) . '">';
 
 		if ( ! empty( $settings['require_login'] ) && ! is_user_logged_in() ) {
-			return $wrap_open . '<div class="esf-notice">' . esc_html__( 'Please log in to fill in this form.', 'esign-forms' ) . ' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Log in', 'esign-forms' ) . '</a></div></div>';
+			return $wrap_open . '<div class="esf-notice">' . esc_html__( 'Please log in to fill in this form.', 'e-signature-form-builder' ) . ' <a href="' . esc_url( wp_login_url( get_permalink() ) ) . '">' . esc_html__( 'Log in', 'e-signature-form-builder' ) . '</a></div></div>';
 		}
 		$closed = ESF_Forms::availability( $form_id, $settings );
 		if ( $closed ) {
@@ -504,7 +504,7 @@ class ESF_Render {
 				$h    .= self::label( $f, $id );
 				$h    .= '<div class="esf-select-wrap' . ( $multi ? ' is-multi' : '' ) . '"><select class="esf-input" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name . ( $multi ? '[]' : '' ) ) . '"' . $req . ( $multi ? ' multiple size="' . min( 6, max( 3, count( $opts ) ) ) . '"' : '' ) . '>';
 				if ( ! $multi ) {
-					$h .= '<option value="">' . esc_html( $ph ? $ph : __( 'Select', 'esign-forms' ) ) . '</option>';
+					$h .= '<option value="">' . esc_html( $ph ? $ph : __( 'Select', 'e-signature-form-builder' ) ) . '</option>';
 				}
 				foreach ( $opts as $o ) {
 					$h .= '<option value="' . esc_attr( $o ) . '"' . selected( $def, $o, false ) . '>' . esc_html( $o ) . '</option>';
@@ -539,12 +539,12 @@ class ESF_Render {
 
 			case 'address':
 				$parts = array(
-					'street'  => array( __( 'Street address', 'esign-forms' ), 'street-address', 'full' ),
-					'line2'   => array( __( 'Apartment, unit, suite (optional)', 'esign-forms' ), 'address-line2', 'full' ),
-					'city'    => array( __( 'City', 'esign-forms' ), 'address-level2', 'half' ),
-					'state'   => array( __( 'State / Province', 'esign-forms' ), 'address-level1', 'half' ),
-					'postal'  => array( __( 'Postal code', 'esign-forms' ), 'postal-code', 'half' ),
-					'country' => array( __( 'Country', 'esign-forms' ), 'country-name', 'half' ),
+					'street'  => array( __( 'Street address', 'e-signature-form-builder' ), 'street-address', 'full' ),
+					'line2'   => array( __( 'Apartment, unit, suite (optional)', 'e-signature-form-builder' ), 'address-line2', 'full' ),
+					'city'    => array( __( 'City', 'e-signature-form-builder' ), 'address-level2', 'half' ),
+					'state'   => array( __( 'State / Province', 'e-signature-form-builder' ), 'address-level1', 'half' ),
+					'postal'  => array( __( 'Postal code', 'e-signature-form-builder' ), 'postal-code', 'half' ),
+					'country' => array( __( 'Country', 'e-signature-form-builder' ), 'country-name', 'half' ),
 				);
 				$shown = array();
 				foreach ( $parts as $k => $p ) {
@@ -572,10 +572,10 @@ class ESF_Render {
 				$h       .= '<div class="esf-upload" data-exts="' . esc_attr( implode( ',', $exts ) ) . '" data-max="' . esc_attr( $max ) . '" data-max-files="' . esc_attr( $max_n ) . '">';
 				$h       .= '<input type="file" class="esf-upload-input" id="' . esc_attr( $id ) . '" name="' . esc_attr( 'esf_files[' . $f['id'] . '][]' ) . '"' . ( $multiple ? ' multiple' : '' ) . ' accept="' . esc_attr( '.' . implode( ',.', $exts ) ) . '"' . ( ! empty( $f['required'] ) ? ' data-required="1"' : '' ) . '>';
 				/* translators: %s: maximum file size in megabytes. */
-				$max_text = sprintf( __( 'max %s MB', 'esign-forms' ), $max );
+				$max_text = sprintf( __( 'max %s MB', 'e-signature-form-builder' ), $max );
 				/* translators: %d: maximum number of files. */
-				$files_text = $multiple ? sprintf( __( 'up to %d files', 'esign-forms' ), $max_n ) : '';
-				$h         .= '<label class="esf-upload-zone" for="' . esc_attr( $id ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 15v4H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4h-2zM11 5.83V16h2V5.83l3.59 3.58L18 8l-6-6-6 6 1.41 1.41L11 5.83z"/></svg><span><strong>' . esc_html__( 'Click to upload', 'esign-forms' ) . '</strong> ' . esc_html__( 'or drag and drop', 'esign-forms' ) . '</span><small>' . esc_html( strtoupper( implode( ', ', $exts ) ) ) . ' · ' . esc_html( $max_text ) . ( $multiple ? ' · ' . esc_html( $files_text ) : '' ) . '</small></label>';
+				$files_text = $multiple ? sprintf( __( 'up to %d files', 'e-signature-form-builder' ), $max_n ) : '';
+				$h         .= '<label class="esf-upload-zone" for="' . esc_attr( $id ) . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 15v4H5v-4H3v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4h-2zM11 5.83V16h2V5.83l3.59 3.58L18 8l-6-6-6 6 1.41 1.41L11 5.83z"/></svg><span><strong>' . esc_html__( 'Click to upload', 'e-signature-form-builder' ) . '</strong> ' . esc_html__( 'or drag and drop', 'e-signature-form-builder' ) . '</span><small>' . esc_html( strtoupper( implode( ', ', $exts ) ) ) . ' · ' . esc_html( $max_text ) . ( $multiple ? ' · ' . esc_html( $files_text ) : '' ) . '</small></label>';
 				$h         .= '<ul class="esf-upload-list"></ul></div>';
 				break;
 
@@ -607,16 +607,16 @@ class ESF_Render {
 		$color  = ! empty( $f['pen_color'] ) && sanitize_hex_color( $f['pen_color'] ) ? $f['pen_color'] : '#111111';
 		$modes  = array();
 		if ( ! isset( $f['sig_draw'] ) || ! empty( $f['sig_draw'] ) ) {
-			$modes['draw'] = __( 'Draw', 'esign-forms' );
+			$modes['draw'] = __( 'Draw', 'e-signature-form-builder' );
 		}
 		if ( ! isset( $f['sig_type'] ) || ! empty( $f['sig_type'] ) ) {
-			$modes['type'] = __( 'Type', 'esign-forms' );
+			$modes['type'] = __( 'Type', 'e-signature-form-builder' );
 		}
 		if ( ! isset( $f['sig_upload'] ) || ! empty( $f['sig_upload'] ) ) {
-			$modes['upload'] = __( 'Upload', 'esign-forms' );
+			$modes['upload'] = __( 'Upload', 'e-signature-form-builder' );
 		}
 		if ( ! $modes ) {
-			$modes['draw'] = __( 'Draw', 'esign-forms' );
+			$modes['draw'] = __( 'Draw', 'e-signature-form-builder' );
 		}
 		$icons = array(
 			'draw'   => '<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
@@ -637,22 +637,22 @@ class ESF_Render {
 			$h .= '<div class="esf-sig-panel" data-panel="draw"' . ( 'draw' === $first ? '' : ' hidden' ) . '>';
 			$h .= '<div class="esf-sig" style="--esf-sig-h:' . $height . 'px" data-pen="' . esc_attr( $color ) . '">';
 			$h .= '<canvas class="esf-sig-canvas" role="img" aria-labelledby="' . esc_attr( $id ) . '-label"></canvas>';
-			$h .= '<div class="esf-sig-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true">' . $icons['draw'] . '</svg>' . esc_html__( 'Sign here', 'esign-forms' ) . '</div>';
+			$h .= '<div class="esf-sig-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true">' . $icons['draw'] . '</svg>' . esc_html__( 'Sign here', 'e-signature-form-builder' ) . '</div>';
 			$h .= '<div class="esf-sig-line" aria-hidden="true"></div>';
-			$h .= '<div class="esf-sig-actions"><button type="button" class="esf-sig-undo" disabled>' . esc_html__( 'Undo', 'esign-forms' ) . '</button><button type="button" class="esf-sig-clear" disabled>' . esc_html__( 'Clear', 'esign-forms' ) . '</button></div>';
+			$h .= '<div class="esf-sig-actions"><button type="button" class="esf-sig-undo" disabled>' . esc_html__( 'Undo', 'e-signature-form-builder' ) . '</button><button type="button" class="esf-sig-clear" disabled>' . esc_html__( 'Clear', 'e-signature-form-builder' ) . '</button></div>';
 			$h .= '</div></div>';
 		}
 		if ( isset( $modes['type'] ) ) {
 			$h .= '<div class="esf-sig-panel" data-panel="type"' . ( 'type' === $first ? '' : ' hidden' ) . '>';
-			$h .= '<input type="text" class="esf-input esf-sig-type-input" maxlength="60" placeholder="' . esc_attr__( 'Type your full name', 'esign-forms' ) . '" aria-label="' . esc_attr__( 'Type your signature', 'esign-forms' ) . '" autocomplete="off">';
+			$h .= '<input type="text" class="esf-input esf-sig-type-input" maxlength="60" placeholder="' . esc_attr__( 'Type your full name', 'e-signature-form-builder' ) . '" aria-label="' . esc_attr__( 'Type your signature', 'e-signature-form-builder' ) . '" autocomplete="off">';
 			$h .= '<div class="esf-sig-type-preview" style="--esf-sig-h:' . $height . 'px;color:' . esc_attr( $color ) . '" aria-hidden="true"><span></span></div>';
 			$h .= '</div>';
 		}
 		if ( isset( $modes['upload'] ) ) {
 			$h .= '<div class="esf-sig-panel" data-panel="upload"' . ( 'upload' === $first ? '' : ' hidden' ) . '>';
 			$h .= '<input type="file" class="esf-sig-file" id="' . esc_attr( $id ) . '-file" accept="image/png,image/jpeg">';
-			$h .= '<label class="esf-upload-zone esf-sig-drop" for="' . esc_attr( $id ) . '-file" style="--esf-sig-h:' . $height . 'px"><svg viewBox="0 0 24 24" aria-hidden="true">' . $icons['upload'] . '</svg><span><strong>' . esc_html__( 'Upload signature image', 'esign-forms' ) . '</strong></span><small>' . esc_html__( 'PNG or JPG · a photo or scan of your signature on white paper', 'esign-forms' ) . '</small></label>';
-			$h .= '<div class="esf-sig-upload-preview" style="--esf-sig-h:' . $height . 'px" hidden><img alt=""><button type="button" class="esf-sig-remove">' . esc_html__( 'Remove', 'esign-forms' ) . '</button></div>';
+			$h .= '<label class="esf-upload-zone esf-sig-drop" for="' . esc_attr( $id ) . '-file" style="--esf-sig-h:' . $height . 'px"><svg viewBox="0 0 24 24" aria-hidden="true">' . $icons['upload'] . '</svg><span><strong>' . esc_html__( 'Upload signature image', 'e-signature-form-builder' ) . '</strong></span><small>' . esc_html__( 'PNG or JPG · a photo or scan of your signature on white paper', 'e-signature-form-builder' ) . '</small></label>';
+			$h .= '<div class="esf-sig-upload-preview" style="--esf-sig-h:' . $height . 'px" hidden><img alt=""><button type="button" class="esf-sig-remove">' . esc_html__( 'Remove', 'e-signature-form-builder' ) . '</button></div>';
 			$h .= '</div>';
 		}
 		$h .= '<input type="hidden" class="esf-sig-data" name="' . esc_attr( $name ) . '"' . ( ! empty( $f['required'] ) ? ' data-required="1"' : '' ) . '>';

@@ -237,7 +237,56 @@ class ESF_Mailer {
 				$attachments[] = self::$pdf_cache[ $key ];
 			}
 		}
+		$settings['_notification'] = $n['name'];
 		return self::send( $to, $n['subject'], $n['body'], $headers, $attachments, $form_id, $entry_id, $data, $settings, $from );
+	}
+
+	/**
+	 * Last error from the most recent send.
+	 *
+	 * @return string
+	 */
+	public static function last_error() {
+		return self::$last_error;
+	}
+
+	/**
+	 * Default sender address: noreply@ plus the site's own domain.
+	 *
+	 * Mail from a free webmail domain (Gmail, Yahoo) is often rejected when the
+	 * web server sends it, so the site's own domain is used unless set otherwise.
+	 *
+	 * @return string
+	 */
+	public static function default_from_email() {
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$host = preg_replace( '/^www\./i', '', $host );
+		if ( $host && is_email( 'noreply@' . $host ) ) {
+			return 'noreply@' . $host;
+		}
+		return (string) get_option( 'admin_email' );
+	}
+
+	/**
+	 * The sender address actually used: the setting if valid, otherwise the default.
+	 *
+	 * @return string
+	 */
+	public static function from_email() {
+		$set = esf_option( 'from_email' );
+		return is_email( $set ) ? $set : self::default_from_email();
+	}
+
+	/**
+	 * Is the sender on the site's own domain?
+	 *
+	 * @return bool
+	 */
+	public static function from_matches_site() {
+		$site = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$site = preg_replace( '/^www\./i', '', $site );
+		$from = self::from_email();
+		return $site && substr( strtolower( $from ), -strlen( '@' . $site ) ) === '@' . strtolower( $site );
 	}
 
 	/**
@@ -269,7 +318,7 @@ class ESF_Mailer {
 		$html      = self::wrap( self::replace_tags( $body, $form_id, $entry_id, $data, true ), $settings, $subject );
 		$headers[] = 'Content-Type: text/html; charset=UTF-8';
 
-		$from_email = ! empty( $from['email'] ) && is_email( $from['email'] ) ? $from['email'] : esf_option( 'from_email', get_option( 'admin_email' ) );
+		$from_email = ! empty( $from['email'] ) && is_email( $from['email'] ) ? $from['email'] : self::from_email();
 		$from_name  = ! empty( $from['name'] ) ? $from['name'] : esf_option( 'from_name', get_bloginfo( 'name' ) );
 		if ( is_email( $from_email ) ) {
 			$headers[] = 'From: ' . str_replace( array( "\r", "\n", '<', '>', '"' ), '', wp_specialchars_decode( $from_name, ENT_QUOTES ) ) . ' <' . $from_email . '>';
@@ -278,7 +327,23 @@ class ESF_Mailer {
 		self::$sending = true;
 		$ok            = wp_mail( $to, $subject, $html, $headers, $attachments );
 		self::$sending = false;
-		self::$embeds  = array();
+		if ( ! $ok && '' === self::$last_error ) {
+			self::$last_error = __( 'The mail server did not accept the message. Check the email settings.', 'e-signature-form-builder' );
+		}
+		ESF_DB::log_mail(
+			array(
+				'form_id'      => $form_id,
+				'entry_id'     => $entry_id,
+				'notification' => isset( $settings['_notification'] ) ? $settings['_notification'] : '',
+				'recipients'   => implode( ', ', (array) $to ),
+				'subject'      => $subject,
+				'from_address' => $from_email,
+				'ok'           => (bool) $ok,
+				'error'        => $ok ? '' : self::$last_error,
+				'method'       => esf_option( 'smtp_enabled' ) ? 'smtp' : 'mail',
+			)
+		);
+		self::$embeds = array();
 		return $ok;
 	}
 
@@ -392,9 +457,9 @@ class ESF_Mailer {
 	 */
 	private static function signature_html( $fid, $d ) {
 		if ( empty( $d['file'] ) ) {
-			return '<em style="color:#888">' . esc_html__( 'Not signed', 'esign-forms' ) . '</em>';
+			return '<em style="color:#888">' . esc_html__( 'Not signed', 'e-signature-form-builder' ) . '</em>';
 		}
-		return '<img src="cid:esf-sig-' . esc_attr( $fid ) . '" alt="' . esc_attr__( 'Signature', 'esign-forms' ) . '" style="display:block;max-width:320px;width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px;background:#fff">';
+		return '<img src="cid:esf-sig-' . esc_attr( $fid ) . '" alt="' . esc_attr__( 'Signature', 'e-signature-form-builder' ) . '" style="display:block;max-width:320px;width:100%;height:auto;border:1px solid #e3e6ea;border-radius:6px;background:#fff">';
 	}
 
 	/**

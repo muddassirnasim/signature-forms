@@ -1,4 +1,4 @@
-/*! eSign Forms – Signature Pad. Pointer-events based, pressure/velocity aware, HiDPI, resize-safe. */
+/*! E-Signature Form Builder – Signature Pad. Pointer-events based, pressure/velocity aware, HiDPI, resize-safe. */
 (function (global) {
 	'use strict';
 

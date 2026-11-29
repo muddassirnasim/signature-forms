@@ -1,4 +1,4 @@
-/*! eSign Forms – builder */
+/*! E-Signature Form Builder – builder */
 (function ($) {
 	'use strict';
 	var B = window.ESFBuilder || {};

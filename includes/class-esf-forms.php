@@ -29,8 +29,8 @@ class ESF_Forms {
 			self::CPT,
 			array(
 				'labels'          => array(
-					'name'          => __( 'Forms', 'esign-forms' ),
-					'singular_name' => __( 'Form', 'esign-forms' ),
+					'name'          => __( 'Forms', 'e-signature-form-builder' ),
+					'singular_name' => __( 'Form', 'e-signature-form-builder' ),
 				),
 				'public'          => false,
 				'show_ui'         => false,
@@ -48,102 +48,102 @@ class ESF_Forms {
 	public static function field_types() {
 		return array(
 			'section'    => array(
-				'label' => __( 'Section heading', 'esign-forms' ),
+				'label' => __( 'Section heading', 'e-signature-form-builder' ),
 				'icon'  => 'heading',
 				'group' => 'layout',
 			),
 			'html'       => array(
-				'label' => __( 'HTML / Text block', 'esign-forms' ),
+				'label' => __( 'HTML / Text block', 'e-signature-form-builder' ),
 				'icon'  => 'editor-code',
 				'group' => 'layout',
 			),
 			'page_break' => array(
-				'label' => __( 'Page break (new step)', 'esign-forms' ),
+				'label' => __( 'Page break (new step)', 'e-signature-form-builder' ),
 				'icon'  => 'controls-forward',
 				'group' => 'layout',
 			),
 			'name'       => array(
-				'label' => __( 'Name', 'esign-forms' ),
+				'label' => __( 'Name', 'e-signature-form-builder' ),
 				'icon'  => 'admin-users',
 				'group' => 'basic',
 			),
 			'email'      => array(
-				'label' => __( 'Email', 'esign-forms' ),
+				'label' => __( 'Email', 'e-signature-form-builder' ),
 				'icon'  => 'email',
 				'group' => 'basic',
 			),
 			'phone'      => array(
-				'label' => __( 'Phone', 'esign-forms' ),
+				'label' => __( 'Phone', 'e-signature-form-builder' ),
 				'icon'  => 'phone',
 				'group' => 'basic',
 			),
 			'text'       => array(
-				'label' => __( 'Single line text', 'esign-forms' ),
+				'label' => __( 'Single line text', 'e-signature-form-builder' ),
 				'icon'  => 'editor-textcolor',
 				'group' => 'basic',
 			),
 			'textarea'   => array(
-				'label' => __( 'Paragraph text', 'esign-forms' ),
+				'label' => __( 'Paragraph text', 'e-signature-form-builder' ),
 				'icon'  => 'editor-paragraph',
 				'group' => 'basic',
 			),
 			'number'     => array(
-				'label' => __( 'Number', 'esign-forms' ),
+				'label' => __( 'Number', 'e-signature-form-builder' ),
 				'icon'  => 'calculator',
 				'group' => 'basic',
 			),
 			'url'        => array(
-				'label' => __( 'Website / URL', 'esign-forms' ),
+				'label' => __( 'Website / URL', 'e-signature-form-builder' ),
 				'icon'  => 'admin-links',
 				'group' => 'basic',
 			),
 			'select'     => array(
-				'label' => __( 'Dropdown', 'esign-forms' ),
+				'label' => __( 'Dropdown', 'e-signature-form-builder' ),
 				'icon'  => 'arrow-down-alt2',
 				'group' => 'choice',
 			),
 			'radio'      => array(
-				'label' => __( 'Radio buttons', 'esign-forms' ),
+				'label' => __( 'Radio buttons', 'e-signature-form-builder' ),
 				'icon'  => 'marker',
 				'group' => 'choice',
 			),
 			'checkbox'   => array(
-				'label' => __( 'Checkboxes', 'esign-forms' ),
+				'label' => __( 'Checkboxes', 'e-signature-form-builder' ),
 				'icon'  => 'yes-alt',
 				'group' => 'choice',
 			),
 			'date'       => array(
-				'label' => __( 'Date', 'esign-forms' ),
+				'label' => __( 'Date', 'e-signature-form-builder' ),
 				'icon'  => 'calendar-alt',
 				'group' => 'choice',
 			),
 			'time'       => array(
-				'label' => __( 'Time', 'esign-forms' ),
+				'label' => __( 'Time', 'e-signature-form-builder' ),
 				'icon'  => 'clock',
 				'group' => 'choice',
 			),
 			'address'    => array(
-				'label' => __( 'Address', 'esign-forms' ),
+				'label' => __( 'Address', 'e-signature-form-builder' ),
 				'icon'  => 'location',
 				'group' => 'basic',
 			),
 			'upload'     => array(
-				'label' => __( 'File upload', 'esign-forms' ),
+				'label' => __( 'File upload', 'e-signature-form-builder' ),
 				'icon'  => 'upload',
 				'group' => 'advanced',
 			),
 			'consent'    => array(
-				'label' => __( 'Consent / GDPR', 'esign-forms' ),
+				'label' => __( 'Consent / GDPR', 'e-signature-form-builder' ),
 				'icon'  => 'shield',
 				'group' => 'advanced',
 			),
 			'signature'  => array(
-				'label' => __( 'E-Signature', 'esign-forms' ),
+				'label' => __( 'E-Signature', 'e-signature-form-builder' ),
 				'icon'  => 'edit',
 				'group' => 'advanced',
 			),
 			'hidden'     => array(
-				'label' => __( 'Hidden field', 'esign-forms' ),
+				'label' => __( 'Hidden field', 'e-signature-form-builder' ),
 				'icon'  => 'hidden',
 				'group' => 'advanced',
 			),
@@ -163,14 +163,14 @@ class ESF_Forms {
 	public static function default_settings() {
 		return array(
 			// Steps & buttons.
-			'submit_text'          => __( 'Submit', 'esign-forms' ),
-			'next_text'            => __( 'Next', 'esign-forms' ),
-			'prev_text'            => __( 'Previous', 'esign-forms' ),
-			'first_step_label'     => __( 'Details', 'esign-forms' ),
+			'submit_text'          => __( 'Submit', 'e-signature-form-builder' ),
+			'next_text'            => __( 'Next', 'e-signature-form-builder' ),
+			'prev_text'            => __( 'Previous', 'e-signature-form-builder' ),
+			'first_step_label'     => __( 'Details', 'e-signature-form-builder' ),
 			'progress'             => 'steps', // steps | bar | none.
 			// After submission.
 			'after_submit'         => 'message', // message | redirect.
-			'success_message'      => __( 'Thank you! Your form has been submitted successfully.', 'esign-forms' ),
+			'success_message'      => __( 'Thank you! Your form has been submitted successfully.', 'e-signature-form-builder' ),
 			'redirect_page'        => '',
 			'redirect_url'         => '',
 			'redirect_new_tab'     => '',
@@ -179,7 +179,7 @@ class ESF_Forms {
 			'open_date'            => '',
 			'close_date'           => '',
 			'entry_limit'          => '',
-			'closed_message'       => __( 'This form is currently closed for submissions.', 'esign-forms' ),
+			'closed_message'       => __( 'This form is currently closed for submissions.', 'e-signature-form-builder' ),
 			'require_login'        => '',
 			// Data & security.
 			'store_entries'        => '1',
@@ -203,13 +203,13 @@ class ESF_Forms {
 	public static function notification_defaults() {
 		return array(
 			'id'           => '',
-			'name'         => __( 'Admin Email', 'esign-forms' ),
+			'name'         => __( 'Admin Email', 'e-signature-form-builder' ),
 			'enabled'      => '1',
 			'recipients'   => '{admin_email}',
 			'routing'      => '',
 			// Routes are stored as: to, field, op, value.
 			'routes'       => array(),
-			'subject'      => __( 'New submission: {form_name} #{entry_id}', 'esign-forms' ),
+			'subject'      => __( 'New submission: {form_name} #{entry_id}', 'e-signature-form-builder' ),
 			'body'         => "<p>You have a new submission for <strong>{form_name}</strong>.</p>\n{all_fields}",
 			'from_name'    => '',
 			'from_email'   => '',
@@ -284,7 +284,7 @@ class ESF_Forms {
 			$d,
 			array(
 				'id'         => 'admin',
-				'name'       => __( 'Admin Email', 'esign-forms' ),
+				'name'       => __( 'Admin Email', 'e-signature-form-builder' ),
 				'enabled'    => isset( $s['admin_email_enabled'] ) ? $s['admin_email_enabled'] : '1',
 				'recipients' => ! empty( $s['admin_to'] ) ? $s['admin_to'] : '{admin_email}',
 				'cc'         => isset( $s['admin_cc'] ) ? $s['admin_cc'] : '',
@@ -310,10 +310,10 @@ class ESF_Forms {
 				$d,
 				array(
 					'id'         => 'user',
-					'name'       => __( 'Confirmation to submitter', 'esign-forms' ),
+					'name'       => __( 'Confirmation to submitter', 'e-signature-form-builder' ),
 					'enabled'    => isset( $s['user_email_enabled'] ) ? $s['user_email_enabled'] : '1',
 					'recipients' => '{' . $email_field . '}',
-					'subject'    => ! empty( $s['user_subject'] ) ? $s['user_subject'] : __( 'We have received your submission – {form_name}', 'esign-forms' ),
+					'subject'    => ! empty( $s['user_subject'] ) ? $s['user_subject'] : __( 'We have received your submission – {form_name}', 'e-signature-form-builder' ),
 					'body'       => ! empty( $s['user_body'] ) ? $s['user_body'] : "<p>Dear {name},</p>\n<p>Thank you for your submission. A copy of your details is below.</p>\n{all_fields}\n<p>Regards,<br>{site_name}</p>",
 					'attach_sig' => isset( $s['user_attach_sig'] ) ? $s['user_attach_sig'] : '1',
 					'attach_pdf' => '1',
@@ -492,16 +492,16 @@ class ESF_Forms {
 	 */
 	public static function operators() {
 		return array(
-			'is'           => __( 'is', 'esign-forms' ),
-			'is_not'       => __( 'is not', 'esign-forms' ),
-			'contains'     => __( 'contains', 'esign-forms' ),
-			'not_contains' => __( 'does not contain', 'esign-forms' ),
-			'starts'       => __( 'starts with', 'esign-forms' ),
-			'ends'         => __( 'ends with', 'esign-forms' ),
-			'gt'           => __( 'is greater than', 'esign-forms' ),
-			'lt'           => __( 'is less than', 'esign-forms' ),
-			'empty'        => __( 'is empty', 'esign-forms' ),
-			'not_empty'    => __( 'is not empty', 'esign-forms' ),
+			'is'           => __( 'is', 'e-signature-form-builder' ),
+			'is_not'       => __( 'is not', 'e-signature-form-builder' ),
+			'contains'     => __( 'contains', 'e-signature-form-builder' ),
+			'not_contains' => __( 'does not contain', 'e-signature-form-builder' ),
+			'starts'       => __( 'starts with', 'e-signature-form-builder' ),
+			'ends'         => __( 'ends with', 'e-signature-form-builder' ),
+			'gt'           => __( 'is greater than', 'e-signature-form-builder' ),
+			'lt'           => __( 'is less than', 'e-signature-form-builder' ),
+			'empty'        => __( 'is empty', 'e-signature-form-builder' ),
+			'not_empty'    => __( 'is not empty', 'e-signature-form-builder' ),
 		);
 	}
 

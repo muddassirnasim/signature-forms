@@ -25,7 +25,7 @@ class ESF_Admin {
 		add_filter(
 			'plugin_action_links_' . plugin_basename( ESF_FILE ),
 			function ( $links ) {
-				array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=esf-forms' ) ) . '">' . esc_html__( 'Forms', 'esign-forms' ) . '</a>' );
+				array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=esf-forms' ) ) . '">' . esc_html__( 'Forms', 'e-signature-form-builder' ) . '</a>' );
 				return $links;
 			}
 		);
@@ -37,13 +37,14 @@ class ESF_Admin {
 	public static function menu() {
 		$unread = ESF_DB::count_entries( 0, 'unread' );
 		$bubble = $unread ? ' <span class="awaiting-mod">' . (int) $unread . '</span>' : '';
-		add_menu_page( __( 'eSign Forms', 'esign-forms' ), __( 'eSign Forms', 'esign-forms' ) . $bubble, self::CAP, 'esf-forms', array( __CLASS__, 'page_forms' ), 'dashicons-edit-page', 30 );
-		add_submenu_page( 'esf-forms', __( 'Forms', 'esign-forms' ), __( 'All Forms', 'esign-forms' ), self::CAP, 'esf-forms', array( __CLASS__, 'page_forms' ) );
-		add_submenu_page( 'esf-forms', __( 'Add New Form', 'esign-forms' ), __( 'Add New', 'esign-forms' ), self::CAP, 'esf-new', array( __CLASS__, 'page_new' ) );
-		add_submenu_page( 'esf-forms', __( 'Entries', 'esign-forms' ), __( 'Entries', 'esign-forms' ) . $bubble, self::CAP, 'esf-entries', array( 'ESF_Entries', 'page' ) );
-		add_submenu_page( 'esf-forms', __( 'Settings', 'esign-forms' ), __( 'Settings', 'esign-forms' ), self::CAP, 'esf-settings', array( 'ESF_Settings', 'page' ) );
+		add_menu_page( __( 'E-Signature Form Builder', 'e-signature-form-builder' ), __( 'E-Signature Form Builder', 'e-signature-form-builder' ) . $bubble, self::CAP, 'esf-forms', array( __CLASS__, 'page_forms' ), 'dashicons-edit-page', 30 );
+		add_submenu_page( 'esf-forms', __( 'Forms', 'e-signature-form-builder' ), __( 'All Forms', 'e-signature-form-builder' ), self::CAP, 'esf-forms', array( __CLASS__, 'page_forms' ) );
+		add_submenu_page( 'esf-forms', __( 'Add New Form', 'e-signature-form-builder' ), __( 'Add New', 'e-signature-form-builder' ), self::CAP, 'esf-new', array( __CLASS__, 'page_new' ) );
+		add_submenu_page( 'esf-forms', __( 'Entries', 'e-signature-form-builder' ), __( 'Entries', 'e-signature-form-builder' ) . $bubble, self::CAP, 'esf-entries', array( 'ESF_Entries', 'page' ) );
+		add_submenu_page( 'esf-forms', __( 'Email Delivery', 'e-signature-form-builder' ), __( 'Email Delivery', 'e-signature-form-builder' ), self::CAP, 'esf-mail', array( 'ESF_Mail_Log', 'page' ) );
+		add_submenu_page( 'esf-forms', __( 'Settings', 'e-signature-form-builder' ), __( 'Settings', 'e-signature-form-builder' ), self::CAP, 'esf-settings', array( 'ESF_Settings', 'page' ) );
 		// Registered under our menu (so it gets a proper page title) and hidden from the sidebar.
-		add_submenu_page( 'esf-forms', __( 'Edit Form', 'esign-forms' ), __( 'Edit Form', 'esign-forms' ), self::CAP, 'esf-builder', array( 'ESF_Builder', 'page' ) );
+		add_submenu_page( 'esf-forms', __( 'Edit Form', 'e-signature-form-builder' ), __( 'Edit Form', 'e-signature-form-builder' ), self::CAP, 'esf-builder', array( 'ESF_Builder', 'page' ) );
 		add_action(
 			'admin_head',
 			function () {
@@ -87,7 +88,7 @@ class ESF_Admin {
 	 * @param mixed $actions The $actions value.
 	 */
 	public static function header( $title, $actions = '' ) {
-		echo '<div class="esf-admin-header"><div class="esf-admin-brand"><span class="dashicons dashicons-edit-page"></span>' . esc_html__( 'eSign Forms', 'esign-forms' ) . '</div><h1>' . esc_html( $title ) . '</h1><div class="esf-admin-actions">' . $actions . '</div></div>'; // phpcs:ignore
+		echo '<div class="esf-admin-header"><div class="esf-admin-brand"><span class="dashicons dashicons-edit-page"></span>' . esc_html__( 'E-Signature Form Builder', 'e-signature-form-builder' ) . '</div><h1>' . esc_html( $title ) . '</h1><div class="esf-admin-actions">' . $actions . '</div></div>'; // phpcs:ignore
 	}
 
 	/**
@@ -107,9 +108,9 @@ class ESF_Admin {
 		}
 		$unread = ESF_DB::count_entries( 0, 'unread' );
 		echo '<div class="esf-stats">';
-		echo self::stat_card( __( 'Forms', 'esign-forms' ), count( $forms ), /* translators: %d: number of published forms. */ sprintf( __( '%d published', 'esign-forms' ), $published ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
-		echo self::stat_card( __( 'Entries', 'esign-forms' ), ESF_DB::count_entries(), __( 'all time', 'esign-forms' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
-		echo self::stat_card( __( 'New entries', 'esign-forms' ), $unread, __( 'not opened yet', 'esign-forms' ), $unread ? 'is-alert' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
+		echo self::stat_card( __( 'Forms', 'e-signature-form-builder' ), count( $forms ), /* translators: %d: number of published forms. */ sprintf( __( '%d published', 'e-signature-form-builder' ), $published ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
+		echo self::stat_card( __( 'Entries', 'e-signature-form-builder' ), ESF_DB::count_entries(), __( 'all time', 'e-signature-form-builder' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
+		echo self::stat_card( __( 'New entries', 'e-signature-form-builder' ), $unread, __( 'not opened yet', 'e-signature-form-builder' ), $unread ? 'is-alert' : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in stat_card().
 		echo '</div>';
 	}
 
@@ -140,14 +141,14 @@ class ESF_Admin {
 			)
 		);
 		echo '<div class="wrap esf-admin">';
-		self::header( __( 'Forms', 'esign-forms' ), '<a class="button button-primary esf-btn-lg" href="' . esc_url( admin_url( 'admin.php?page=esf-new' ) ) . '">+ ' . esc_html__( 'Create form', 'esign-forms' ) . '</a>' );
+		self::header( __( 'Forms', 'e-signature-form-builder' ), '<a class="button button-primary esf-btn-lg" href="' . esc_url( admin_url( 'admin.php?page=esf-new' ) ) . '">+ ' . esc_html__( 'Create form', 'e-signature-form-builder' ) . '</a>' );
 		self::notices();
 		self::stats( $forms );
 		if ( ! $forms ) {
-			echo '<div class="esf-card esf-empty"><h2>' . esc_html__( 'No forms yet', 'esign-forms' ) . '</h2><p>' . esc_html__( 'Create your first form from a template.', 'esign-forms' ) . '</p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=esf-new' ) ) . '">' . esc_html__( 'Create form', 'esign-forms' ) . '</a></div></div>';
+			echo '<div class="esf-card esf-empty"><h2>' . esc_html__( 'No forms yet', 'e-signature-form-builder' ) . '</h2><p>' . esc_html__( 'Create your first form from a template.', 'e-signature-form-builder' ) . '</p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=esf-new' ) ) . '">' . esc_html__( 'Create form', 'e-signature-form-builder' ) . '</a></div></div>';
 			return;
 		}
-		echo '<div class="esf-card esf-table-card"><table class="widefat esf-table"><thead><tr><th>' . esc_html__( 'Form', 'esign-forms' ) . '</th><th>' . esc_html__( 'Shortcode', 'esign-forms' ) . '</th><th>' . esc_html__( 'Entries', 'esign-forms' ) . '</th><th>' . esc_html__( 'Status', 'esign-forms' ) . '</th><th></th></tr></thead><tbody>';
+		echo '<div class="esf-card esf-table-card"><table class="widefat esf-table"><thead><tr><th>' . esc_html__( 'Form', 'e-signature-form-builder' ) . '</th><th>' . esc_html__( 'Shortcode', 'e-signature-form-builder' ) . '</th><th>' . esc_html__( 'Entries', 'e-signature-form-builder' ) . '</th><th>' . esc_html__( 'Status', 'e-signature-form-builder' ) . '</th><th></th></tr></thead><tbody>';
 		foreach ( $forms as $f ) {
 			$edit    = admin_url( 'admin.php?page=esf-builder&form_id=' . $f->ID );
 			$entries = admin_url( 'admin.php?page=esf-entries&form_id=' . $f->ID );
@@ -158,11 +159,11 @@ class ESF_Admin {
 			$unread  = ESF_DB::count_entries( $f->ID, 'unread' );
 			echo '<tr>';
 			/* translators: %s: time since the form was last changed, such as 2 hours. */
-			echo '<td><a class="esf-form-title" href="' . esc_url( $edit ) . '">' . esc_html( $f->post_title ) . '</a><div class="esf-muted">' . esc_html( sprintf( __( 'Updated %s ago', 'esign-forms' ), human_time_diff( strtotime( $f->post_modified_gmt ), time() ) ) ) . '</div></td>';
-			echo '<td><code class="esf-copy" title="' . esc_attr__( 'Click to copy', 'esign-forms' ) . '">[esign_form id="' . (int) $f->ID . '"]</code></td>';
-			echo '<td><a href="' . esc_url( $entries ) . '">' . (int) $count . '</a>' . ( $unread ? ' <span class="esf-pill esf-pill--new">' . (int) $unread . ' ' . esc_html__( 'new', 'esign-forms' ) . '</span>' : '' ) . '</td>';
-			echo '<td>' . ( 'publish' === $f->post_status ? '<span class="esf-pill esf-pill--ok">' . esc_html__( 'Published', 'esign-forms' ) . '</span>' : '<span class="esf-pill">' . esc_html__( 'Draft', 'esign-forms' ) . '</span>' ) . '</td>';
-			echo '<td class="esf-row-actions"><a class="button" href="' . esc_url( $edit ) . '">' . esc_html__( 'Edit', 'esign-forms' ) . '</a> <a class="button" target="_blank" href="' . esc_url( $prev ) . '">' . esc_html__( 'Preview', 'esign-forms' ) . '</a> <a class="button" href="' . esc_url( $dup ) . '">' . esc_html__( 'Duplicate', 'esign-forms' ) . '</a> <a class="button esf-danger" href="' . esc_url( $del ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this form? Its entries are kept.', 'esign-forms' ) ) . '\')">' . esc_html__( 'Delete', 'esign-forms' ) . '</a></td>';
+			echo '<td><a class="esf-form-title" href="' . esc_url( $edit ) . '">' . esc_html( $f->post_title ) . '</a><div class="esf-muted">' . esc_html( sprintf( __( 'Updated %s ago', 'e-signature-form-builder' ), human_time_diff( strtotime( $f->post_modified_gmt ), time() ) ) ) . '</div></td>';
+			echo '<td><code class="esf-copy" title="' . esc_attr__( 'Click to copy', 'e-signature-form-builder' ) . '">[esign_form id="' . (int) $f->ID . '"]</code></td>';
+			echo '<td><a href="' . esc_url( $entries ) . '">' . (int) $count . '</a>' . ( $unread ? ' <span class="esf-pill esf-pill--new">' . (int) $unread . ' ' . esc_html__( 'new', 'e-signature-form-builder' ) . '</span>' : '' ) . '</td>';
+			echo '<td>' . ( 'publish' === $f->post_status ? '<span class="esf-pill esf-pill--ok">' . esc_html__( 'Published', 'e-signature-form-builder' ) . '</span>' : '<span class="esf-pill">' . esc_html__( 'Draft', 'e-signature-form-builder' ) . '</span>' ) . '</td>';
+			echo '<td class="esf-row-actions"><a class="button" href="' . esc_url( $edit ) . '">' . esc_html__( 'Edit', 'e-signature-form-builder' ) . '</a> <a class="button" target="_blank" href="' . esc_url( $prev ) . '">' . esc_html__( 'Preview', 'e-signature-form-builder' ) . '</a> <a class="button" href="' . esc_url( $dup ) . '">' . esc_html__( 'Duplicate', 'e-signature-form-builder' ) . '</a> <a class="button esf-danger" href="' . esc_url( $del ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this form? Its entries are kept.', 'e-signature-form-builder' ) ) . '\')">' . esc_html__( 'Delete', 'e-signature-form-builder' ) . '</a></td>';
 			echo '</tr>';
 		}
 		echo '</tbody></table></div>';
@@ -175,17 +176,17 @@ class ESF_Admin {
 	 */
 	public static function page_new() {
 		echo '<div class="wrap esf-admin">';
-		self::header( __( 'Create a new form', 'esign-forms' ) );
+		self::header( __( 'Create a new form', 'e-signature-form-builder' ) );
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="esf-card esf-new-form">';
 		wp_nonce_field( 'esf_new_form' );
 		echo '<input type="hidden" name="action" value="esf_new_form">';
-		echo '<label class="esf-field-label" for="esf-title">' . esc_html__( 'Form name', 'esign-forms' ) . '</label><input id="esf-title" class="regular-text esf-input-lg" name="title" required placeholder="' . esc_attr__( 'e.g. NEA Form', 'esign-forms' ) . '">';
-		echo '<p class="esf-field-label">' . esc_html__( 'Start from', 'esign-forms' ) . '</p><div class="esf-templates">';
+		echo '<label class="esf-field-label" for="esf-title">' . esc_html__( 'Form name', 'e-signature-form-builder' ) . '</label><input id="esf-title" class="regular-text esf-input-lg" name="title" required placeholder="' . esc_attr__( 'e.g. NEA Form', 'e-signature-form-builder' ) . '">';
+		echo '<p class="esf-field-label">' . esc_html__( 'Start from', 'e-signature-form-builder' ) . '</p><div class="esf-templates">';
 		$i = 0;
 		foreach ( ESF_Templates::templates() as $k => $label ) {
 			echo '<label class="esf-template"><input type="radio" name="template" value="' . esc_attr( $k ) . '"' . checked( 0, $i++, false ) . '><span><strong>' . esc_html( $label ) . '</strong></span></label>';
 		}
-		echo '</div><p><button class="button button-primary esf-btn-lg">' . esc_html__( 'Create & open builder', 'esign-forms' ) . '</button></p></form></div>';
+		echo '</div><p><button class="button button-primary esf-btn-lg">' . esc_html__( 'Create & open builder', 'e-signature-form-builder' ) . '</button></p></form></div>';
 	}
 
 	/**
@@ -193,7 +194,7 @@ class ESF_Admin {
 	 */
 	public static function new_form() {
 		if ( ! current_user_can( self::CAP ) || ! check_admin_referer( 'esf_new_form' ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'esign-forms' ) );
+			wp_die( esc_html__( 'Not allowed.', 'e-signature-form-builder' ) );
 		}
 		$tpl = sanitize_key( esf_request( 'template', 'POST', 'blank' ) );
 		$id  = ESF_Templates::create_from_template( array_key_exists( $tpl, ESF_Templates::templates() ) ? $tpl : 'blank' );
@@ -216,7 +217,7 @@ class ESF_Admin {
 	public static function duplicate_form() {
 		$id = absint( esf_request( 'form_id' ) );
 		if ( ! current_user_can( self::CAP ) || ! check_admin_referer( 'esf_form_' . $id ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'esign-forms' ) );
+			wp_die( esc_html__( 'Not allowed.', 'e-signature-form-builder' ) );
 		}
 		$src = get_post( $id );
 		if ( $src && ESF_Forms::CPT === $src->post_type ) {
@@ -240,7 +241,7 @@ class ESF_Admin {
 	public static function delete_form() {
 		$id = absint( esf_request( 'form_id' ) );
 		if ( ! current_user_can( self::CAP ) || ! check_admin_referer( 'esf_form_' . $id ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'esign-forms' ) );
+			wp_die( esc_html__( 'Not allowed.', 'e-signature-form-builder' ) );
 		}
 		$p = get_post( $id );
 		if ( $p && ESF_Forms::CPT === $p->post_type ) {
@@ -255,11 +256,11 @@ class ESF_Admin {
 	 */
 	public static function notices() {
 		$msgs = array(
-			'saved'      => __( 'Form saved.', 'esign-forms' ),
-			'duplicated' => __( 'Form duplicated as a draft.', 'esign-forms' ),
-			'deleted'    => __( 'Form moved to trash.', 'esign-forms' ),
-			'entry_del'  => __( 'Entries deleted.', 'esign-forms' ),
-			'settings'   => __( 'Settings saved.', 'esign-forms' ),
+			'saved'      => __( 'Form saved.', 'e-signature-form-builder' ),
+			'duplicated' => __( 'Form duplicated as a draft.', 'e-signature-form-builder' ),
+			'deleted'    => __( 'Form moved to trash.', 'e-signature-form-builder' ),
+			'entry_del'  => __( 'Entries deleted.', 'e-signature-form-builder' ),
+			'settings'   => __( 'Settings saved.', 'e-signature-form-builder' ),
 		);
 		$k    = sanitize_key( esf_request( 'esf_msg' ) );
 		if ( isset( $msgs[ $k ] ) ) {

@@ -1,21 +1,22 @@
 <?php
 /**
- * Plugin Name:       eSign Forms – Multi-Step Forms with E-Signature
- * Description:       Build multi-step forms with a touch-friendly e-signature pad, consent checkboxes, entries management, CSV export and HTML email notifications (admin + submitter) with the signature embedded.
- * Version:           1.2.0
+ * Plugin Name:       E-Signature Form Builder
+ * Description:       Multi-step form builder with e-signature (draw, type or upload), email notifications, PDF copies, file uploads and captcha.
+ * Version:           1.3.0
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Nasim Miah
+ * Plugin URI:        https://profiles.wordpress.org/muddassirnasim/
  * Author URI:        https://profiles.wordpress.org/muddassirnasim/
  * License:           GPL-2.0-or-later
- * Text Domain:       esign-forms
+ * Text Domain:       e-signature-form-builder
  *
  * @package ESF
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ESF_VERSION', '1.2.0' );
+define( 'ESF_VERSION', '1.3.0' );
 define( 'ESF_FILE', __FILE__ );
 define( 'ESF_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ESF_URL', plugin_dir_url( __FILE__ ) );
@@ -33,6 +34,7 @@ if ( is_admin() ) {
 	require_once ESF_DIR . 'admin/class-esf-builder.php';
 	require_once ESF_DIR . 'admin/class-esf-entries.php';
 	require_once ESF_DIR . 'admin/class-esf-settings.php';
+	require_once ESF_DIR . 'admin/class-esf-mail-log.php';
 }
 
 register_activation_hook( __FILE__, array( 'ESF_DB', 'activate' ) );

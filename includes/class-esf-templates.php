@@ -17,9 +17,9 @@ class ESF_Templates {
 	 */
 	public static function templates() {
 		return array(
-			'nea'     => __( 'NEA Burial Application (with e-signature)', 'esign-forms' ),
-			'contact' => __( 'Simple contact form', 'esign-forms' ),
-			'blank'   => __( 'Blank form', 'esign-forms' ),
+			'nea'     => __( 'NEA Burial Application (with e-signature)', 'e-signature-form-builder' ),
+			'contact' => __( 'Simple contact form', 'e-signature-form-builder' ),
+			'blank'   => __( 'Blank form', 'e-signature-form-builder' ),
 		);
 	}
 

@@ -1,4 +1,4 @@
-/*! eSign Forms – front end */
+/*! E-Signature Form Builder – front end */
 (function () {
 	'use strict';
 	var T = (window.ESF && ESF.i18n) || {};
