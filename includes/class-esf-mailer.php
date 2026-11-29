@@ -319,15 +319,31 @@ class ESF_Mailer {
 		$html      = self::wrap( self::replace_tags( $body, $form_id, $entry_id, $data, true ), $settings, $subject );
 		$headers[] = 'Content-Type: text/html; charset=UTF-8';
 
-		$from_email = ! empty( $from['email'] ) && is_email( $from['email'] ) ? $from['email'] : self::from_email();
-		$from_name  = ! empty( $from['name'] ) ? $from['name'] : esf_option( 'from_name', get_bloginfo( 'name' ) );
+		$from_email   = ! empty( $from['email'] ) && is_email( $from['email'] ) ? $from['email'] : self::from_email();
+		$from_name    = ! empty( $from['name'] ) ? $from['name'] : esf_option( 'from_name', get_bloginfo( 'name' ) );
+		$name_part    = str_replace( array( "\r", "\n", '<', '>', '"' ), '', wp_specialchars_decode( $from_name, ENT_QUOTES ) );
+		$base_headers = $headers;
 		if ( is_email( $from_email ) ) {
-			$headers[] = 'From: ' . str_replace( array( "\r", "\n", '<', '>', '"' ), '', wp_specialchars_decode( $from_name, ENT_QUOTES ) ) . ' <' . $from_email . '>';
+			$headers[] = 'From: ' . $name_part . ' <' . $from_email . '>';
 		}
 
 		self::$sending = true;
 		$ok            = wp_mail( $to, $subject, $html, $headers, $attachments );
 		self::$sending = false;
+
+		// Many hosts refuse a sender that is not on the site's own domain. Retry once from the no-reply address so the message still arrives.
+		$default_email = self::default_from_email();
+		if ( ! $ok && is_email( $default_email ) && $default_email !== $from_email ) {
+			self::$last_error = '';
+			$base_headers[]   = 'From: ' . $name_part . ' <' . $default_email . '>';
+			self::$sending    = true;
+			$ok               = wp_mail( $to, $subject, $html, $base_headers, $attachments );
+			self::$sending    = false;
+			if ( $ok ) {
+				$from_email = $default_email;
+			}
+		}
+
 		if ( ! $ok && '' === self::$last_error ) {
 			self::$last_error = __( 'The mail server did not accept the message. Check the email settings.', 'signature-forms' );
 		}
