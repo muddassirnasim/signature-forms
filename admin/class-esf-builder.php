@@ -272,6 +272,15 @@ class ESF_Builder {
 					<div class="esf-card">
 						<h2><?php esc_html_e( 'Email Notifications', 'signature-forms' ); ?></h2>
 						<p class="esf-intro"><?php esc_html_e( 'Send customised emails to your team and to the person who filled the form. Each notification can go to several people (separate addresses with commas), be routed by answers, or only send when conditions match.', 'signature-forms' ); ?> <a href="<?php echo esc_url( admin_url( 'admin.php?page=esf-settings' ) ); ?>"><?php esc_html_e( 'Set up SMTP for reliable delivery.', 'signature-forms' ); ?></a></p>
+						<?php
+						if ( ! array_filter(
+							$fields,
+							function ( $f ) {
+								return 'email' === $f['type']; }
+						) ) :
+							?>
+							<div class="esf-notice-box"><strong><?php esc_html_e( 'No email field yet', 'signature-forms' ); ?></strong><p><?php esc_html_e( 'Add an Email field to the form so the person who fills it in receives a confirmation. Your team notification is sent either way.', 'signature-forms' ); ?></p></div>
+						<?php endif; ?>
 						<ul class="esf-notes" id="esf-notes"></ul>
 						<button type="button" class="esf-add-note" id="esf-add-note"><span class="dashicons dashicons-plus-alt2"></span><?php esc_html_e( 'Add email notification', 'signature-forms' ); ?></button>
 					</div>

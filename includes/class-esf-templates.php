@@ -69,7 +69,7 @@ class ESF_Templates {
 			array(
 				'id'         => 'user',
 				'name'       => 'Confirmation to submitter',
-				'recipients' => '{email}',
+				'recipients' => '{submitter}',
 				'subject'    => 'We have received your submission – {form_name}',
 				'body'       => "<p>Dear {name},</p>\n<p>Thank you for your submission. A copy of the details you provided is below for your records.</p>\n{all_fields}\n<p>Regards,<br>{site_name}</p>",
 				'attach_pdf' => '1',
@@ -89,7 +89,8 @@ class ESF_Templates {
 			$settings['progress'] = 'none';
 			$admin['reply_to']    = '{email}';
 		}
-		$notifications = 'blank' === $key ? array( $admin ) : array( $admin, $user );
+		// Every form notifies the team and sends the person who filled it in a confirmation.
+		$notifications = array( $admin, $user );
 		ESF_Forms::save_notifications( $id, $notifications );
 		update_post_meta( $id, '_esf_settings', $settings );
 		return $id;
@@ -97,6 +98,72 @@ class ESF_Templates {
 
 	/**
 	 * Fields blank.
+	 */
+	/**
+	 * The confirmation sent to the person who filled in the form.
+	 *
+	 * @return array
+	 */
+	public static function submitter_notification() {
+		return array_merge(
+			ESF_Forms::notification_defaults(),
+			array(
+				'id'         => 'user',
+				'name'       => __( 'Confirmation to submitter', 'signature-forms' ),
+				'recipients' => '{submitter}',
+				'subject'    => __( 'We have received your submission – {form_name}', 'signature-forms' ),
+				'body'       => "<p>Dear {name},</p>\n<p>Thank you for your submission. A copy of the details you provided is below for your records.</p>\n{all_fields}\n<p>Regards,<br>{site_name}</p>",
+				'attach_pdf' => '1',
+			)
+		);
+	}
+
+	/**
+	 * Adds the confirmation to forms that have an email field but no confirmation yet. Runs once.
+	 */
+	public static function add_confirmations_to_existing() {
+		if ( get_option( 'esf_confirmations_added' ) ) {
+			return;
+		}
+		$forms = get_posts(
+			array(
+				'post_type'   => ESF_Forms::CPT,
+				'post_status' => 'any',
+				'numberposts' => -1,
+				'fields'      => 'ids',
+			)
+		);
+		foreach ( $forms as $form_id ) {
+			$has_email = false;
+			foreach ( ESF_Forms::get_fields( $form_id ) as $f ) {
+				if ( 'email' === $f['type'] ) {
+					$has_email = true;
+					break;
+				}
+			}
+			if ( ! $has_email ) {
+				continue;
+			}
+			$notes     = ESF_Forms::get_notifications( $form_id );
+			$confirmed = false;
+			foreach ( $notes as $n ) {
+				if ( false !== strpos( $n['recipients'], '{submitter}' ) || false !== strpos( $n['recipients'], '{email}' ) ) {
+					$confirmed = true;
+					break;
+				}
+			}
+			if ( ! $confirmed ) {
+				$notes[] = self::submitter_notification();
+				ESF_Forms::save_notifications( $form_id, $notes );
+			}
+		}
+		update_option( 'esf_confirmations_added', 1, false );
+	}
+
+	/**
+	 * Fields for a blank form: none, the builder adds them.
+	 *
+	 * @return array
 	 */
 	public static function fields_blank() {
 		return array();

@@ -398,6 +398,15 @@ class ESF_Mailer {
 			'{name}'        => $first_name,
 			'{user_ip}'     => isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '',
 		);
+		// {submitter} is the first valid email the visitor typed: the person who gets the confirmation.
+		$submitter = '';
+		foreach ( $data as $d ) {
+			if ( 'email' === $d['type'] && is_email( $d['value'] ) ) {
+				$submitter = $d['value'];
+				break;
+			}
+		}
+		$map['{submitter}'] = $submitter;
 		if ( false !== strpos( $text, '{all_fields}' ) ) {
 			$map['{all_fields}'] = $html ? self::all_fields_html( $data ) : self::all_fields_text( $data );
 		}
